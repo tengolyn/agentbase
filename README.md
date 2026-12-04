@@ -1,0 +1,53 @@
+# AgentBase
+
+An agentic development environment for Claude Code: drop roles, skills, a task queue and a task loop into any project with one command.
+
+- `saas` mode (default): the setup stays git-ignored; the project repo holds application code only.
+- `common` mode: the setup is committed with the project.
+
+## Status
+Alpha (0.x): options and shipped files can still change between minor versions; `--update` merges them into installed projects.
+
+## Requirements
+- Linux or macOS (bash 3.2+); Windows through WSL.
+- `git`, `curl`, `python3`, and [Claude Code](https://claude.com/claude-code).
+- Remote chat only: bash 4+ (on macOS: `brew install bash`), `tmux` and `bun` (`--chat on` installs what's missing).
+
+## Install
+From the project root (a git repo), pinned to a release:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.1.0/install.sh | AGENTBASE_REF=v0.1.0 bash -s -- --mode saas
+```
+
+Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --mode saas --target /path/to/project`. Latest unreleased: replace both `v0.1.0` with `main`.
+
+| Want | Add |
+|---|---|
+| setup committed with the project | `--mode common` |
+| GitHub Actions as the merge gate | `--ci github` |
+| a code layout strategy | `--structure monorepo` |
+| Discord remote chat on this machine | `--chat on` |
+| bring an installed project up to date | `--update` (try `--dry-run` first) |
+| every option and value | `./install.sh --list` (from a clone) |
+
+## Then
+1. Fill every `<…>` in `AGENTS.md` and `.agents/protected`.
+2. `git config core.hooksPath .agents/githooks`
+3. Write `.agents/product-checklist.md` and turn its items into tasks with the agent.
+4. `.agents/scripts/check_layout.sh`
+
+The installer prints these steps too; why each matters: [docs/install.md](docs/install.md#after-install).
+
+## Uninstall
+- `saas`: delete `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`; remove the `# >>> AgentBase` … `# <<< AgentBase` block from `.git/info/exclude`; `git config --unset core.hooksPath`.
+- `common`: the same files through `git rm -r`, committed through a PR.
+
+## Docs
+- [docs/install.md](docs/install.md): options, update, state, switching modes
+- [docs/template.md](docs/template.md): what gets installed
+- [docs/remote-chat.md](docs/remote-chat.md): talk to Claude Code from Discord
+- [docs/maintaining.md](docs/maintaining.md): changing AgentBase itself (agents: start here)
+
+## License
+[Apache-2.0](LICENSE)
