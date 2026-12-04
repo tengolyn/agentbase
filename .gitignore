@@ -1,0 +1,7 @@
+# agentbase repo itself (not shipped). Template ignore lines live in packages/template/<name>/.example.gitignore.
+__pycache__/
+.venv/
+.env
+.env.*
+.claude/settings.local.json
+.claude/worktrees/
