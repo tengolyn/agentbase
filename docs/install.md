@@ -1,0 +1,33 @@
+# Install, options, update
+
+How `install.sh` works in detail. Quick start: [README](../README.md).
+
+## Update an installed project
+`--update` (`--dry-run` first): options come from `.agents/install.conf`, nothing re-typed; a flag given overrides and is saved. Files equal to a past template version are replaced; files the project changed get a 3-way merge, written only when clean; conflicts are listed; retired template files (`packages/template/retired`) are removed when untouched. Then `git diff`, Validate, PR. Why: the installer never overwrites otherwise, so projects drift from the template.
+
+## Options
+`./install.sh --list` is the truth.
+
+| Option | Values | Effect |
+|---|---|---|
+| `--mode` | `saas` (default), `common` | `saas`: `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` ignored via `.git/info/exclude`, the repo holds application code only (keep a private copy; warns when setup is already tracked). `common`: the setup is committed through a PR; task files, logs and `.env` stay ignored |
+| `--ci` | `local` (default), `github` | `local`: Validate on the rebased branch is the merge gate, so a free GitHub plan never blocks CI. `github`: also ships `.github/workflows/validate.yml` (default branch filled in; fill its run line) and the gate waits for its checks |
+| `--structure` | `none` (default), `monorepo` | a code layout strategy: `.agents/structure.md` + `.agents/scripts/structure_check.sh`; `check_layout.sh` (so Validate) fails on violations |
+| `--chat` | `off` (default), `on` | `on` runs [Remote chat](remote-chat.md) setup for this machine |
+| `--target DIR`, `--dry-run`, `--update`, `--list`, `--help` | | |
+
+From a clone: `./install.sh --mode saas --target /path/to/project`. Deprecated but working: a positional `saas|common|base` (`base` = `saas`) and `--chat` without a value (= `--chat on`); both print a note.
+
+- Target must be a git repo. Copies `packages/template/base/` and each chosen value's `files/`. Never overwrites an existing file; lists skipped ones for a manual merge (or `--update`).
+- **State:** `.agents/install.conf` (`mode`, `ci`, `structure`, `chat`, `template` = the AgentBase commit). Project scripts read it only through `.agents/scripts/conf.sh get KEY`. It replaces `.agents/mode`, `.agents/ci` and `.agents/structure`: any run migrates them (an old install without `.agents/ci` counts as `github`) and removes them; in `common` commit the removal.
+- **`.git/info/exclude`:** one managed block (`# >>> AgentBase` … `# <<< AgentBase`) = the base lines plus the chosen values' fragments, rewritten on every run; lines an older install appended, and lines of values no longer chosen, are removed. Why: ignored without touching the project's `.gitignore`, shared by all worktrees, right after a mode switch.
+- **Switching an option:** re-run with the new value (it is saved). A mode switch prints what to do with git (commit the setup, or `git rm -r --cached` it). Older `common` installs with tracked state (`.gitkeep` or task files under `.agents/state/`): copy `.agents/state/` aside, `git rm -r --cached .agents/state`, merge that through a PR, then copy it back into each checkout (the installer and `check_layout.sh` say so). Why: pulling a commit that untracks a file deletes it from disk.
+- Templates: `base` only for now.
+
+## After install
+The installer prints these too:
+1. Fill every `<…>` in `AGENTS.md` (Product, project hard rules, Validate line, costly steps, links) and the project globs in `.agents/protected`. Why: roles, skills, the loop and the hooks read project facts only from there.
+2. `git config core.hooksPath .agents/githooks`. Why: blocks direct pushes to the default branch and attribution lines in commits.
+3. Write `.agents/product-checklist.md` (definition of done: one observable outcome per item, each with an id `[C1]`), turn items into tasks with the orchestrator, and fill or delete the project hard limits in `.agents/prompts/task_loop.md`. Why: the task loop works only on queued tasks and stops when none is ready.
+4. `.agents/scripts/check_layout.sh`. Why: confirms pointers and listings are intact.
+5. Optional: `.agents/scripts/task_loop.sh --dry-run`, then start it yourself. Runs with `--dangerously-skip-permissions`: dev container or sandbox only.
