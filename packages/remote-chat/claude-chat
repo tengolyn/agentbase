@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# Chat with Claude Code from Discord: one tmux session per project, one Discord text channel per project, one bot.
+# Each project session gets its own plugin state dir that opts in only its channel, so sessions never answer for
+# each other. The DM session (--dm) is the general one. Installed by AgentBase packages/remote-chat/setup.sh.
+#
+# Usage: claude-chat [dir]          project session for dir (default .): channel #<name>, tmux session chat-<name>
+#        claude-chat --dm [dir]     general DM session (all CHANNELS plugins), tmux session $SESSION
+#        claude-chat --list         running chat sessions
+#        claude-chat --stop [dir]   stop the project session for dir (--stop --dm: the DM session)
+#   Ctrl+B then D detaches; the session keeps running. Name = git top-level dir name, lowercased.
+# Config: ~/.local/share/agentbase/machine/config.sh, overridden by ~/.config/agentbase/machine.conf
+#   DISCORD_GUILD_ID     server for project channels (default: the bot's only server)
+#   DISCORD_CATEGORY     category name to create project channels under (default: none)
+set -euo pipefail
+
+share=${AGENTBASE_SHARE:-$HOME/.local/share/agentbase/machine}
+SESSION=claude CHANNELS=discord DISCORD_GUILD_ID="" DISCORD_CATEGORY=""
+# shellcheck source=/dev/null
+[ -f "$share/config.sh" ] && . "$share/config.sh"
+user_conf=${AGENTBASE_MACHINE_CONF:-$HOME/.config/agentbase/machine.conf}
+# shellcheck source=/dev/null
+[ -f "$user_conf" ] && . "$user_conf"
+chan_dir=${CLAUDE_CHANNELS_DIR:-$HOME/.claude/channels}
+api=${DISCORD_API:-https://discord.com/api/v10}
+plugin=discord@claude-plugins-official
+base="$chan_dir/discord"
+die() { echo "claude-chat: $*" >&2; exit 1; }
+
+project_name() { # git top-level (or dir) basename -> discord channel name rules: lowercase, [a-z0-9-_]
+  local d top; d=$(cd "$1" && pwd) || die "no dir $1"
+  top=$(git -C "$d" rev-parse --show-toplevel 2>/dev/null || echo "$d")
+  basename "$top" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_\n-' '-' | sed 's/--*/-/g; s/^-//; s/-$//'
+}
+project_root() { local d; d=$(cd "$1" && pwd); git -C "$d" rev-parse --show-toplevel 2>/dev/null || echo "$d"; }
+
+attach() { # attach <session> <dir>: refuse if the running session belongs to another dir
+  local cur; cur=$(tmux display-message -p -t "$1" '#{session_path}' 2>/dev/null || true)
+  [ -z "$2" ] || [ "$cur" = "$2" ] || die "session $1 already runs in $cur, not $2 (rename one project dir, or claude-chat --stop)"
+  if [ -n "${TMUX:-}" ]; then exec tmux switch-client -t "$1"; else exec tmux attach -t "$1"; fi
+}
+
+token() { sed -n 's/^DISCORD_BOT_TOKEN=//p' "$base/.env" 2>/dev/null | head -1; }
+dapi() { # dapi <method> <path> [json]: Discord REST with the bot token; token goes via curl config on stdin, not argv
+  local args=(-sS -K - -X "$1" -H 'Content-Type: application/json' -w '\n%{http_code}')
+  [ -n "${3:-}" ] && args+=(--data "$3")
+  printf 'header = "Authorization: Bot %s"\n' "$TOKEN" | curl "${args[@]}" "$api$2"
+}
+json() { python3 -c "import json,sys; d=json.load(sys.stdin); $1"; }
+body_ok() { # split "body\ncode"; print body; fail on non-2xx
+  local r=$1 code; code=${r##*$'\n'}; printf '%s' "${r%$'\n'*}"; [ "${code:0:1}" = 2 ]
+}
+
+invite_hint() {
+  local app; app=$(body_ok "$(dapi GET /applications/@me)" | json 'print(d["id"])' 2>/dev/null || echo "<app id>")
+  # view, send, history, reactions, attach, manage channels
+  echo "give the bot Manage Channels: open https://discord.com/oauth2/authorize?client_id=$app&scope=bot&permissions=101456 and pick your server" >&2
+}
+
+ensure_channel() { # ensure_channel <name>: print channel id, creating it if missing
+  local guild r chans id parent=""
+  guild=$DISCORD_GUILD_ID
+  if [ -z "$guild" ]; then
+    r=$(body_ok "$(dapi GET /users/@me/guilds)") || die "cannot list the bot's servers: $r"
+    guild=$(printf '%s' "$r" | json 'print(d[0]["id"] if len(d)==1 else "")')
+    [ -n "$guild" ] || die "bot is in $(printf '%s' "$r" | json 'print(len(d))') servers: set DISCORD_GUILD_ID in $user_conf"
+  fi
+  chans=$(body_ok "$(dapi GET "/guilds/$guild/channels")") || die "cannot list channels: $chans"
+  id=$(printf '%s' "$chans" | json "print(next((c['id'] for c in d if c['type']==0 and c['name']=='$1'),''))")
+  [ -n "$id" ] && { echo "$id"; return; }
+  if [ -n "$DISCORD_CATEGORY" ]; then
+    parent=$(printf '%s' "$chans" | json "print(next((c['id'] for c in d if c['type']==4 and c['name'].lower()=='${DISCORD_CATEGORY,,}'),''))")
+    if [ -z "$parent" ]; then
+      r=$(body_ok "$(dapi POST "/guilds/$guild/channels" "{\"name\":\"$DISCORD_CATEGORY\",\"type\":4}")") || { invite_hint; die "cannot create category: $r"; }
+      parent=$(printf '%s' "$r" | json 'print(d["id"])')
+    fi
+  fi
+  r=$(body_ok "$(dapi POST "/guilds/$guild/channels" "{\"name\":\"$1\",\"type\":0${parent:+,\"parent_id\":\"$parent\"}}")") \
+    || { invite_hint; die "cannot create #$1: $r"; }
+  echo "created #$1" >&2
+  printf '%s' "$r" | json 'print(d["id"])'
+}
+
+write_state() { # write_state <dir> <channel id>: token link + access.json opting in only that channel, owner's ids only
+  local st=$1
+  mkdir -p "$st" && chmod 700 "$st"
+  ln -sfn "$base/.env" "$st/.env"
+  python3 - "$base/access.json" "$st/access.json" "$2" <<'PY'
+import json, os, sys
+src, dst, chan = sys.argv[1:]
+ids = json.load(open(src)).get("allowFrom", [])
+if not ids: sys.exit("claude-chat: no allowed Discord user in base access.json: pair via claude-chat --dm first")
+old = json.load(open(dst)) if os.path.exists(dst) else {}
+new = {**old, "dmPolicy": "disabled", "allowFrom": [], "pending": {},
+       "groups": {chan: {"requireMention": False, "allowFrom": ids}}}
+tmp = dst + ".tmp"
+with open(tmp, "w") as f: json.dump(new, f, indent=2)
+os.chmod(tmp, 0o600); os.replace(tmp, dst)
+PY
+}
+
+mode=project dir=.
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dm) mode=dm ;;
+    --list) mode=list ;;
+    --stop) stop=1 ;;
+    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) die "unknown option $1 (see --help)" ;;
+    *) dir=$1 ;;
+  esac
+  shift
+done
+command -v tmux >/dev/null || die "tmux missing: run AgentBase packages/remote-chat/setup.sh"
+
+if [ "$mode" = list ]; then
+  tmux list-sessions -F '#{session_name} #{session_path}' 2>/dev/null | awk -v s="$SESSION" '$1==s || $1 ~ /^chat-/' || true
+  exit 0
+fi
+
+if [ "$mode" = dm ]; then
+  s=$SESSION
+  if [ "${stop:-0}" = 1 ]; then tmux kill-session -t "$s" && echo "stopped $s"; exit; fi
+  tmux has-session -t "$s" 2>/dev/null && attach "$s" ""
+  flags=""
+  if [ -f "$share/channels.tsv" ]; then
+    for c in $CHANNELS; do
+      p=$(awk -F'\t' -v n="$c" '$1==n {print $2}' "$share/channels.tsv")
+      [ -n "$p" ] && [ "$p" != - ] && flags+=" plugin:$p"
+    done
+  else flags=" plugin:$plugin"; fi
+  cd "$dir"
+  exec tmux new -s "$s" "claude --channels$flags"
+fi
+
+name=$(project_name "$dir") root=$(project_root "$dir")
+[ -n "$name" ] || die "cannot derive a channel name from $root"
+s="chat-$name"
+if [ "${stop:-0}" = 1 ]; then tmux kill-session -t "$s" && echo "stopped $s"; exit; fi
+tmux has-session -t "$s" 2>/dev/null && attach "$s" "$root"
+
+TOKEN=$(token); [ -n "$TOKEN" ] || die "no token in $base/.env: run AgentBase packages/remote-chat/setup.sh"
+[ -f "$base/access.json" ] || die "not paired yet: claude-chat --dm, DM the bot, /discord:access pair <code>"
+chan=$(ensure_channel "$name")
+st="$chan_dir/discord-$name"
+write_state "$st" "$chan"
+cd "$root"
+echo "#$name -> $root (session $s)"
+exec tmux new -s "$s" -e "DISCORD_STATE_DIR=$st" "claude --channels plugin:$plugin"
