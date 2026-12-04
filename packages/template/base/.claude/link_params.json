@@ -1,0 +1,8 @@
+{
+  "agents": {
+    "builder": {"model": "sonnet", "effort": "medium", "maxTurns": 200},
+    "reviewer": {"tools": "Read, Grep, Glob, Bash", "model": "sonnet", "effort": "high", "maxTurns": 60},
+    "scout": {"tools": "Read, Grep, Glob, Bash", "model": "haiku", "effort": "low", "maxTurns": 40}
+  },
+  "skills": {}
+}

@@ -1,0 +1,17 @@
+{
+  "env": {"CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"},
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/protect_paths.py\""}]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [{"type": "command", "command": "\"$CLAUDE_PROJECT_DIR/.agents/hooks/session_context.sh\""}]
+      }
+    ]
+  }
+}
