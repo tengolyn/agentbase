@@ -1,0 +1,16 @@
+# AgentBase `github` CI mode (install.sh --ci github): runs the Validate line on every PR and on pushes to the default
+# branch. Fill `<…>` with the AGENTS.md Validate line; in saas mode drop `.agents/scripts/check_layout.sh` from it
+# (the setup is not in the repo). Third-party actions pinned to a commit sha.
+name: validate
+on:
+  pull_request:
+  push:
+    branches: [__DEFAULT_BRANCH__]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - name: validate
+        run: <AGENTS.md Validate line>
