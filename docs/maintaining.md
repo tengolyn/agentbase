@@ -16,6 +16,7 @@ Docs: [install](install.md) (installer, options, update, state), [template](temp
 | `.gitignore` | no | this repo's ignores |
 | `apps/` | no | not created yet: the future IDE goes in `apps/ide/`, and it uses `packages/` rather than copying from it |
 | `LICENSE` | no | Apache-2.0 |
+| `CHANGELOG.md` | no | one entry per release (Keep a Changelog); a change projects will notice adds a line before its tag |
 
 - **Project repo = application code only in `saas` mode (owner rule, 2026-11-21; `common` mode added 2026-11-23):** in `saas` everything a template ships stays git-ignored in the project; in `common` it is committed, `.env` still ignored. Shipped files must work in both modes (read options with `.agents/scripts/conf.sh get KEY`). Keep new setup files under the existing four top-level paths, or add the path to `packages/template/options/mode/saas/exclude` and to `worktree.sh`.
 - **A new option or value = a new folder, never installer code:** `packages/template/options/<option>/<value>/` with `about` and whatever it needs (`files/`, `exclude`, `post.sh`, `next`); a new option also gets its default line in `defaults.conf`. Project scripts that need it read `conf.sh get <option>`. Why: the installer was diverging per option; one generic loop keeps every option the same shape.

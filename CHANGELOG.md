@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-04
+
+First public release.
+
+### Added
+- `install.sh`: installs the agent setup into any git repo and never overwrites a file. `--update` brings installed projects up to date with a 3-way merge and removes retired files. `AGENTBASE_REF` pins a release.
+- Install options as folders: `--mode saas|common`, `--ci local|github`, `--structure none|monorepo`, `--chat off|on`.
+- Template: orchestrator, builder, reviewer and scout roles; skills for tasks, delegation, verification, commits and PRs; a task queue and task loop; a layout check; a merge gate; an optional changed-only local CI; owner-approved setup changes.
+- Remote chat (`packages/remote-chat/`): a Discord session per project for Claude Code.
+- Apache-2.0 license.
+
+[0.1.0]: https://github.com/tengolyn/agentbase/releases/tag/v0.1.0

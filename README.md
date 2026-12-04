@@ -6,7 +6,7 @@ An agentic development environment for Claude Code: drop roles, skills, a task q
 - `common` mode: the setup is committed with the project.
 
 ## Status
-Alpha (0.x): options and shipped files can still change between minor versions; `--update` merges them into installed projects.
+Alpha (0.x): options and shipped files can still change between minor versions; `--update` merges them into installed projects. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 - Linux or macOS (bash 3.2+); Windows through WSL.
