@@ -1,0 +1,8 @@
+# Template files removed or renamed, as target-relative paths. install.sh --update deletes each one the project left
+# untouched (equal to a past packages/template/base version) and lists the rest for a hand move. One path per line.
+.agents/skills/commit_and_pr/SKILL.md
+.claude/skills/commit_and_pr/SKILL.md
+.agents/scripts/build_loop.sh
+.agents/prompts/build_loop.md
+.agents/skills/evolve_from_feedback/SKILL.md
+.claude/skills/evolve_from_feedback/SKILL.md
