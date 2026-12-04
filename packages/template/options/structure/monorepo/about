@@ -1,0 +1,1 @@
+apps/ + packages/, code in each app split by feature; checked by check_layout.sh
