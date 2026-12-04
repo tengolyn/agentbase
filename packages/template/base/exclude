@@ -1,0 +1,12 @@
+# AgentBase: install.sh writes these lines, plus the chosen option values' `exclude` fragments, into one managed block
+# in .git/info/exclude (never committed, shared by all worktrees). Lines here apply in every mode.
+# No trailing slash: worktrees get symlinks for setup paths, and a directory pattern does not match a symlink.
+
+# local state in every mode, never tracked: task queue (state conflicts across branches), owner feedback log, merge gate
+# and task loop logs. One folder, so worktree.sh can link it into every worktree: one shared queue.
+/.agents/state
+
+# secrets: only the example is tracked
+.env
+.env.*
+!.env.example
