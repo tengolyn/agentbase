@@ -1,0 +1,5 @@
+# Chat channels setup.sh knows. One line per channel; adding one = one line here.
+# name	plugin (plugin@marketplace, or - when none exists yet)	token env var	deps
+discord	discord@claude-plugins-official	DISCORD_BOT_TOKEN	bun
+telegram	telegram@claude-plugins-official	TELEGRAM_BOT_TOKEN	bun
+signal	-	-	-
