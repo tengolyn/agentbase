@@ -1,0 +1,5 @@
+# Steps for .agents/scripts/ci.sh: name<TAB>paths<TAB>command, one per line. A step runs when a changed file
+# starts with one of its paths (space-separated; `*` = always). Order = run order. Fill on install, e.g.:
+#   test<TAB>src/ tests/ pyproject.toml<TAB>python3 -m pytest -q
+#   web<TAB>web/<TAB>(cd web && npm test)
+layout	*	.agents/scripts/check_layout.sh
