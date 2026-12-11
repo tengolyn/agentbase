@@ -1,8 +1,12 @@
 #!/bin/sh
-# Changes reach the default branch only through a PR (AGENTS.md, Development loop): refuse a direct push to it.
-# Activate: git config core.hooksPath .agents/githooks
-# Override only on the owner's explicit word: ALLOW_MAIN_PUSH=1 git push ...
+# Push gate (Activate: git config core.hooksPath .agents/githooks):
+# - changes reach the default branch only through a PR (AGENTS.md, Development loop): refuse a direct push to it;
+#   override only on the owner's explicit word: ALLOW_MAIN_PUSH=1 git push ...
+# - while attribution is off, refuse pushing a commit whose message carries an attribution line
+#   (.agents/scripts/attribution_check.sh); this also catches commits made with --no-verify or before the hooks were on.
 base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##')
+chk="$(git rev-parse --show-toplevel)/.agents/scripts/attribution_check.sh"
+zero=0000000000000000000000000000000000000000
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main|refs/heads/master|"refs/heads/${base:-main}")
@@ -11,5 +15,16 @@ while read -r local_ref local_sha remote_ref remote_sha; do
         exit 1
       fi ;;
   esac
+  [ "$local_sha" = "$zero" ] && continue  # a branch delete pushes no commits
+  if [ "$remote_sha" = "$zero" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
+  for c in $(git rev-list $range); do
+    if [ -x "$chk" ]; then bad=$(git log -1 --format=%B "$c" | "$chk") || true
+    else bad=$(git log -1 --format=%B "$c" | grep -iE '^[[:space:]]*co-authored-by:|generated with'); fi
+    if [ -n "$bad" ]; then
+      echo "pre-push: commit $(git rev-parse --short "$c") carries an attribution line (attribution off): $bad" >&2
+      echo "pre-push: reword it (git rebase -i, or git commit --amend for the last one), then push again" >&2
+      exit 1
+    fi
+  done
 done
 exit 0

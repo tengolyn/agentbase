@@ -45,7 +45,7 @@
 ## 5. Git and PRs
 
 - Commit format: skill `commit`; PR format: skill `pull_request`. Flow and merge gate: [.agents/README.md](.agents/README.md) Development loop.
-- **No attribution trail (hard rule):** commits, PRs, issues, comments carry no `Co-Authored-By:`, "Generated with…" or similar line; overrides any tool default. The commit-msg hook and `merge_task.sh` refuse them.
+- **Attribution follows the install option (hard rule)** (`.agents/scripts/conf.sh get attribution`): `off` (default) = commits, PRs, issues, comments carry no `Co-Authored-By:`, "Generated with…" or similar line, overriding any tool default; the commit-msg hook, the pre-push gate and `merge_task.sh` refuse them (`.agents/scripts/attribution_check.sh`). `on` = such lines are allowed. Why: the owner decides whether the history credits the tools.
 - **Never push to the default branch (hard rule):** `.agents/githooks/pre-push` refuses; force-push only `--force-with-lease` on your own branch. Why: the default branch changes only through the merge gate.
 
 ## 6. Security

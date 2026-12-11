@@ -16,7 +16,7 @@ What ships into a project. Inside a project, `.agents/README.md` is the agents' 
 | `.agents/rules/` | path rules (frontmatter `paths:`): `docstrings`, `tests` |
 | `.agents/protected` | protected paths, one glob per line; read by the `protect_paths` hook |
 | `.agents/hooks/` | Claude Code hooks: `protect_paths.py` (blocks edits to protected paths), `guard_review.py` (blocks agents approving PRs), `session_context.sh` (who's who after compaction) |
-| `.agents/githooks/` | `pre-push` refuses direct pushes to the default branch; `commit-msg` refuses attribution lines |
+| `.agents/githooks/` | `pre-push` refuses direct pushes to the default branch and, while attribution is off, pushed commits with attribution lines; `commit-msg` refuses those lines at commit time; both use `.agents/scripts/attribution_check.sh` |
 | `.agents/scripts/gen_claude_links.py` | generates `.claude/agents/`, `.claude/skills/`, `.claude/rules/` and nested `CLAUDE.md` from `.agents/` (stdlib Python; `--check` in `check_layout.sh`) |
 | `.claude/skills/`, `.claude/agents/`, `.claude/rules/` | generated Claude Code links to the above; never hand-edited |
 | `.claude/link_params.json` | Claude-only link fields per role and skill (`model`, `tools`, `effort`, `maxTurns`, `disable-model-invocation`) |

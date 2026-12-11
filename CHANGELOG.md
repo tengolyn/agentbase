@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [Unreleased]
 
 ### Added
+- Attribution option (`--attribution off|on`, default `off`, today's behaviour): `off` keeps the no-attribution rule and its gates; the `pre-push` hook now also refuses pushed commits with attribution lines, which catches ones made with `--no-verify`. `on` allows the lines. One check, `.agents/scripts/attribution_check.sh`, serves the `commit-msg` hook, the `pre-push` gate and `merge_task.sh`.
 - Owner review gate (`--review human|signed|none`, default `human`): `merge_task.sh` merges a PR only after the owner approves it, and otherwise exits 3 with the PR left open. `human` accepts the `approved` label or a GitHub approval from another account; `signed` accepts the owner's SSH signature over the PR's diff (`.agents/scripts/review.sh approve`). A new `guard_review` hook stops agents from approving. Merges now use `--match-head-commit`. Existing installs keep merging without review until `--update`.
 
 ### Changed

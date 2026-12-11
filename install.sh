@@ -6,7 +6,7 @@
 # post.sh, next); this script has no per-option code.
 #
 # Usage: install.sh [--mode private|shared] [--ci local|github] [--structure none|NAME] [--chat on|off]
-#                   [--review human|signed|none] [--target DIR] [--update] [--dry-run] [--list] [--help]
+#                   [--review human|signed|none] [--attribution off|on] [--target DIR] [--update] [--dry-run] [--list] [--help]
 #   --<option> V   a value folder of packages/template/options/<option>/ (--list shows them); omitted = the saved value from
 #                  .agents/install.conf (or the old .agents/mode, ci, structure files), else the default
 #   --update       also bring existing setup files current: a file equal to any past template version is replaced;

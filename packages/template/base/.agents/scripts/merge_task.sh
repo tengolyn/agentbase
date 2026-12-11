@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The orchestrator's merge gate for one task branch (work_task step 7). Stops at the first failed step; nothing after it runs.
-# Rebase task/T-NNN on origin's default branch, refuse attribution lines (commits, PR body) and a `hold` label, run the
+# Rebase task/T-NNN on origin's default branch, refuse attribution lines while attribution is off (commits, PR body;
+# attribution_check.sh) and a `hold` label, run the
 # AGENTS.md Validate line on the rebased branch, push (--force-with-lease), open or reuse the PR; in `github` CI mode
 # (.agents/scripts/conf.sh get ci) also wait for its GitHub checks: failed, pending or never started = no merge. Then the owner review
 # (review.sh check, install option review; none = skip), squash-merge exactly the checked head, verify
@@ -31,13 +32,12 @@ setup_check() {  # setup_check BODY, changed paths on stdin: 0 = fine, 1 = setup
   return 1
 }
 if [ "${1:-}" = --setup-check ]; then setup_check "${2:-}"; exit $?; fi
-[ $# -eq 2 ] && [[ $1 =~ ^T-[0-9]+$ ]] && [ -n "$2" ] || { sed -n '11,13s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+[ $# -eq 2 ] && [[ $1 =~ ^T-[0-9]+$ ]] && [ -n "$2" ] || { sed -n '12,14s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 T=$1 BODY=$2
 here=$(cd "$(dirname "$0")" && pwd)
 MAIN=$(cd "$here" && cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
 WT="$(dirname "$MAIN")/$(basename "$MAIN")-wt/$T"
 LOG=$MAIN/.agents/state/ci/$T.log
-TRAILER='^co-authored-by:|generated with'  # case-insensitive
 die() { echo "merge_task $T: $1" >&2; exit "${2:-1}"; }
 
 ci=$("$here/conf.sh" get ci)
@@ -46,7 +46,7 @@ base=$(git -C "$MAIN" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/nu
 base=${base:-main}
 command -v gh >/dev/null || die "gh not found" 2
 
-grep -qiE "$TRAILER" <<<"$BODY" && die "PR body carries an attribution line (AGENTS.md No attribution trail)"
+bad=$("$here/attribution_check.sh" <<<"$BODY") || die "PR body carries an attribution line (attribution off; AGENTS.md Git and PRs): $bad"
 if [ -d "$WT" ]; then dir=$WT; else dir=$MAIN; fi
 cd "$dir"
 [ "$(git branch --show-current)" = "task/$T" ] || die "$dir is not on task/$T (and no worktree $WT)"
@@ -58,8 +58,7 @@ fi
 git fetch -q origin
 git rebase -q "origin/$base" || die "REBASE CONFLICT: resolve in $dir (git rebase --continue), then re-run"
 [ -n "$(git log --format=%h "origin/$base..HEAD")" ] || die "no commits on task/$T over origin/$base"
-bad=$(git log --format=%B "origin/$base..HEAD" | grep -iE "$TRAILER" || true)
-[ -z "$bad" ] || die "attribution line in a commit message (reword it): $bad"
+bad=$(git log --format=%B "origin/$base..HEAD" | "$here/attribution_check.sh") || die "attribution line in a commit message (attribution off; reword it): $bad"
 git diff --name-only "origin/$base...HEAD" | setup_check "$BODY" || die "SETUP CHANGE needs a trigger (see above)"
 
 mkdir -p "$(dirname "$LOG")"

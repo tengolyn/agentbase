@@ -122,6 +122,8 @@ if top=$(git rev-parse --show-toplevel 2>/dev/null) && [ "$top" = "$(pwd -P)" ];
       || err "review signed: no key in .agents/approvers: the owner runs .agents/scripts/review.sh init" ;;
     *) err ".agents/install.conf: unknown review '$r' (human, signed or none)" ;;
   esac
+  a=$($conf get attribution)
+  case "$a" in on|off) ;; *) err ".agents/install.conf: unknown attribution '$a' (off or on)" ;; esac
   # structure strategy (optional): doc required; its check runs when shipped
   s=$($conf get structure)
   if [ "$s" != none ]; then

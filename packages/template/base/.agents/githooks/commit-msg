@@ -1,9 +1,8 @@
 #!/bin/sh
-# Refuse an attribution line in a commit message (AGENTS.md No attribution trail). Tool-agnostic.
-# Same pattern as .agents/scripts/merge_task.sh (TRAILER). Activate: git config core.hooksPath .agents/githooks
-bad=$(grep -v '^#' "$1" | grep -iE '^co-authored-by:|generated with')
-if [ -n "$bad" ]; then
-  echo "commit-msg: attribution line refused (no Co-Authored-By / Generated with): $bad" >&2
-  exit 1
-fi
+# Refuse an attribution line in a commit message while attribution is off (AGENTS.md Git and PRs). Tool-agnostic.
+# The check: .agents/scripts/attribution_check.sh. Activate: git config core.hooksPath .agents/githooks
+chk="$(git rev-parse --show-toplevel)/.agents/scripts/attribution_check.sh"
+if [ -x "$chk" ]; then bad=$("$chk" < "$1") || { echo "commit-msg: attribution line refused (attribution off): $bad" >&2; exit 1; }
+else bad=$(grep -v '^#' "$1" | grep -iE '^[[:space:]]*co-authored-by:|generated with')  # no checker: enforce the default
+  [ -z "$bad" ] || { echo "commit-msg: attribution line refused: $bad" >&2; exit 1; }; fi
 exit 0
