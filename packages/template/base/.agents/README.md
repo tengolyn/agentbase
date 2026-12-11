@@ -20,12 +20,13 @@ Install options in `install.conf` (read them with `scripts/conf.sh get KEY`; rul
 | `state/feedback.md` | owner feedback log (skill `capture_feedback`): critiques, data points, proposals, owner decisions; local |
 | `scripts/check_layout.sh` | checks the generated Claude files are current, every skill and role is listed, file size and shape budgets, hooks executable and wired, task folders exist, git ignores the setup per mode and `.env` always, code follows the structure strategy |
 | `scripts/usage_report.py` | tokens by role and model from this repo's Claude Code transcripts, and the orchestrator's share (`--since`, `--sessions N`); read-only |
-| `scripts/worktree.sh` | task worktree with the setup linked in (`worktree.sh T-NNN`, `--remove T-NNN`) |
+| `scripts/worktree.sh` | task worktree with the setup linked in (`worktree.sh T-NNN`, `--remove T-NNN`; `exp-NAME` for a prototype experiment on branch `exp/NAME`) |
 | `scripts/ci.sh`, `ci_steps` | optional changed-only local CI: runs the steps in `ci_steps` (name, path prefixes, command) whose paths the change touches, one at a time, one summary table (`--all`, `--base REF`, `--plan`) |
 | `scripts/setup_git.sh` | once per clone: the `ours` merge driver for generated files named in `.gitattributes` (`<path> merge=ours`); `check_layout.sh` fails when they are named but the driver is unset |
 | `scripts/merge_task.sh` | the orchestrator's merge gate (`merge_task.sh T-NNN "pr body"`): rebase, attribution (while off), setup-change and `hold` checks, Validate, PR, GitHub checks in `github` CI mode, owner review, squash-merge, cleanup; exit 3 = waiting for the owner's review; log in `state/ci/` (local) |
 | `scripts/review.sh`, `approvers` | the owner review gate (install option `review`): `check PR` (used by `merge_task.sh`), and for the owner only `approve PR` (signs the PR's diff in the owner's terminal) and `init` (adds the owner's public key to `approvers`, a protected path) |
-| `install.conf`, `scripts/conf.sh` | install options (`mode`, `ci`, `structure`, `chat`, `review`, `attribution`, `template` = the AgentBase commit), written by the installer; scripts read them only through `conf.sh get KEY` (falls back to the old `mode`, `ci`, `structure` files) |
+| `prototype.md`, `state/proto.md` | the `prototype` flow (installer `--flow prototype`): the fast rules that override the full flow (shipped always, inert in `full`), and the running log of decisions, tries and gaps (shipped only with `prototype`) that replaces task files and seeds tasks at Graduate |
+| `install.conf`, `scripts/conf.sh` | install options (`mode`, `ci`, `structure`, `chat`, `review`, `attribution`, `flow`, `template` = the AgentBase commit), written by the installer; scripts read them only through `conf.sh get KEY` (falls back to the old `mode`, `ci`, `structure` files) |
 | `structure.md`, `scripts/structure_check.sh` | optional code layout strategy (installer `--structure`): layout and rules, check run by `check_layout.sh` |
 | `githooks/` | `pre-push` refuses direct pushes to the default branch and, while attribution is off, pushed commits with attribution lines; `commit-msg` refuses those lines at commit time (`git config core.hooksPath .agents/githooks`) |
 | `scripts/attribution_check.sh` | the attribution check (install option `attribution`, default `off`): text on stdin, exit 1 listing attribution lines while off; used by both githooks and `merge_task.sh` |
@@ -52,6 +53,8 @@ Claude Code finds the skills through `.claude/skills/<name>/SKILL.md`, the roles
 - Standing gates (always on): outward-facing actions and protected paths per [AGENTS.md](../AGENTS.md) Hard rules.
 
 ## Development loop
+
+This section is the `full` flow. In the `prototype` flow (`conf.sh get flow`) the loop is [prototype.md](prototype.md): change, Quick check, commit to the default branch.
 
 Work comes from the task queue (skill `work_task`; new work: `verify_intent`, then `add_task`; sub-agents via `delegate_task` + `verify_result`).
 

@@ -124,6 +124,12 @@ if top=$(git rev-parse --show-toplevel 2>/dev/null) && [ "$top" = "$(pwd -P)" ];
   esac
   a=$($conf get attribution)
   case "$a" in on|off) ;; *) err ".agents/install.conf: unknown attribution '$a' (off or on)" ;; esac
+  f=$($conf get flow)
+  case "$f" in
+    full) ;;
+    prototype) [ -f .agents/prototype.md ] || err "flow prototype: missing .agents/prototype.md: re-run install.sh --flow prototype" ;;
+    *) err ".agents/install.conf: unknown flow '$f' (full or prototype)" ;;
+  esac
   # structure strategy (optional): doc required; its check runs when shipped
   s=$($conf get structure)
   if [ "$s" != none ]; then

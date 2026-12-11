@@ -6,7 +6,7 @@ description: "Echo the owner's request back in your own words and get the owner'
 # Skill: verify_intent
 
 ## Procedure
-1. **When:** every owner request, idea or critique that leads to work (task, code, setup change, decision). Skip: a question that only needs an answer, an unambiguous one-liner (`run the tests`), the owner saying `go` / `no echo`, the task loop (no owner present; it works only on tasks whose goal was confirmed when they were added). Why: a misread costs a whole PR; an echo costs one message.
+1. **When:** every owner request, idea or critique that leads to work (task, code, setup change, decision). Skip: a question that only needs an answer, an unambiguous one-liner (`run the tests`), the owner saying `go` / `no echo`, the `prototype` flow unless the request is truly ambiguous (`.agents/prototype.md`), the task loop (no owner present; it works only on tasks whose goal was confirmed when they were added). Why: a misread costs a whole PR; an echo costs one message.
 2. **Look first, read-only:** read the files and tasks the request touches, so the echo names real paths, ids and current behavior. No edits, tasks or sub-agents yet.
 3. **Echo in your own words**, never a copy of the request (a copy proves nothing). Short table or bullets:
    - **Intent:** what the owner wants and the problem it solves (the why).

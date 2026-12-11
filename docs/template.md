@@ -23,6 +23,8 @@ What ships into a project. Inside a project, `.agents/README.md` is the agents' 
 | `.claude/settings.json` | wires the two hooks; `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` so no sub-agent silently inherits the main session's model |
 | `.agents/scripts/conf.sh` | reads the install options (`conf.sh get KEY`); `check_layout.sh`, `worktree.sh`, `merge_task.sh`, `review.sh` and `task_loop.sh` use it |
 | `exclude` | not copied: lines for the managed block in `.git/info/exclude` (every mode) |
+| `.agents/prototype.md` | the `prototype` flow's rules (act by default, Quick check, direct commits, experiments, Graduate); inert in `full` |
+| `.agents/state/proto.md` | not in the base template: shipped by `--flow prototype`; the prototype log (decisions, tries, gaps and stubs) |
 | `.agents/install.conf` | not in the template: written by the installer |
 | `.agents/approvers` | not in the template: the owner's public keys for `--review signed`, written by `review.sh init`; a protected path |
 | `.github/workflows/validate.yml`, `.agents/structure.md`, `.agents/scripts/structure_check.sh` | not in the template: from the chosen option values (`packages/template/options/`) |

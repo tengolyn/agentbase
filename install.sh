@@ -6,7 +6,8 @@
 # post.sh, next); this script has no per-option code.
 #
 # Usage: install.sh [--mode private|shared] [--ci local|github] [--structure none|NAME] [--chat on|off]
-#                   [--review human|signed|none] [--attribution off|on] [--target DIR] [--update] [--dry-run] [--list] [--help]
+#                   [--review human|signed|none] [--attribution off|on] [--flow full|prototype]
+#                   [--target DIR] [--update] [--dry-run] [--list] [--help]
 #   --<option> V   a value folder of packages/template/options/<option>/ (--list shows them); omitted = the saved value from
 #                  .agents/install.conf (or the old .agents/mode, ci, structure files), else the default
 #   --update       also bring existing setup files current: a file equal to any past template version is replaced;
@@ -22,7 +23,7 @@ set -euo pipefail
 
 repo_url=${AGENTBASE_REPO:-https://github.com/tengolyn/agentbase.git}  # override for testing
 ref=${AGENTBASE_REF:-}  # tag or branch to install from (remote install only)
-usage() { sed -n '2,20p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,21p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
 
 target=. dry=0 update=0 list=0
 notes=() cli_keys=()

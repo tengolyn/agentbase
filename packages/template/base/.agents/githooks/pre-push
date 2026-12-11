@@ -1,16 +1,19 @@
 #!/bin/sh
 # Push gate (Activate: git config core.hooksPath .agents/githooks):
-# - changes reach the default branch only through a PR (AGENTS.md, Development loop): refuse a direct push to it;
-#   override only on the owner's explicit word: ALLOW_MAIN_PUSH=1 git push ...
+# - changes reach the default branch only through a PR (AGENTS.md, Development loop): refuse a direct push to it,
+#   except in the prototype flow (conf.sh get flow; .agents/prototype.md); else only on the owner's explicit word:
+#   ALLOW_MAIN_PUSH=1 git push ...
 # - while attribution is off, refuse pushing a commit whose message carries an attribution line
 #   (.agents/scripts/attribution_check.sh); this also catches commits made with --no-verify or before the hooks were on.
 base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##')
-chk="$(git rev-parse --show-toplevel)/.agents/scripts/attribution_check.sh"
+top=$(git rev-parse --show-toplevel)
+chk="$top/.agents/scripts/attribution_check.sh"
+flow=$("$top/.agents/scripts/conf.sh" get flow 2>/dev/null || echo full)
 zero=0000000000000000000000000000000000000000
 while read -r local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main|refs/heads/master|"refs/heads/${base:-main}")
-      if [ -z "$ALLOW_MAIN_PUSH" ]; then
+      if [ -z "$ALLOW_MAIN_PUSH" ] && [ "$flow" != prototype ]; then
         echo "pre-push: refusing to push to ${remote_ref#refs/heads/}. Use a branch and a PR." >&2
         exit 1
       fi ;;

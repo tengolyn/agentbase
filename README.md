@@ -31,6 +31,7 @@ Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, chec
 | owner review signed with your SSH key (default: `approved` label) | `--review signed` |
 | merge without owner review | `--review none` |
 | allow Co-Authored-By / "Generated with" lines | `--attribution on` |
+| fast prototypes and experiments: no tasks or PRs, direct commits | `--flow prototype` |
 | bring an installed project up to date | `--update` (try `--dry-run` first) |
 | every option and value | `./install.sh --list` (from a clone) |
 

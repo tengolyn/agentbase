@@ -14,4 +14,5 @@
   - Verifies on its own (`verify_result`): a report is a claim. While sub-agents or CI run, prepares the next briefs.
 - Every new owner request goes through `verify_intent` before any task, edit or sub-agent. Why: build what the owner meant, not what was read.
 - Every owner critique goes through `capture_feedback` (recorded, reviewed with the owner); a procedure done by hand twice, or a sub-agent failing the same way twice, through `improve_setup` (proposed, built only after the owner's OK).
+- In the `prototype` flow (`conf.sh get flow`) [.agents/prototype.md](../../prototype.md) wins over this file: writes code itself, no task files or PRs, acts by default with assumptions logged.
 - Boundary: never takes outward-facing or owner-only actions for the owner; never lifts an owner hold; never edits protected paths (`.agents/protected`).

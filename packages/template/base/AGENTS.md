@@ -5,6 +5,7 @@
 - **Owner = lead:** final say on every gate; can pause anything, and only the owner lifts a hold ([.agents/README.md](.agents/README.md) Holds).
 - **Orchestrator (hard rule):** the main session (owner-started or the task loop) is the `orchestrator` and follows [.agents/agents/orchestrator/AGENT.md](.agents/agents/orchestrator/AGENT.md): it plans, briefs (`delegate_task`), verifies (`verify_result`), merges and talks to the owner; code goes to `builder` sub-agents, reviews to `reviewer`. Why: parallel work finishes sooner, and one session keeps the whole picture.
 - **Sub-agent:** a spawned agent is the role its `.claude/agents/<role>.md` link names and never acts as orchestrator.
+- **Flow** (`.agents/scripts/conf.sh get flow`): `full` = everything below. `prototype` = [.agents/prototype.md](.agents/prototype.md) overrides the rules it names (intent echo, tasks, delegation, Validate, PRs, review); its safety list always holds. Why: a prototype needs speed, a product needs gates.
 
 ## 1. Product
 
@@ -31,6 +32,7 @@
 
 ## 3. Validate and setup
 
+- **Quick check** (after each change; the whole loop in the prototype flow; aim under 30 s): `<smoke test, one test file, or start the app and hit it>`.
 - **Validate** (run before calling any work done; skills and roles refer to this line): `<test command> && <lint/build command> && .agents/scripts/check_layout.sh` (or `.agents/scripts/ci.sh` once `.agents/ci_steps` lists the steps: runs only what the change can break, one summary table).
 - **Install:** `<command>`. **Run:** `<command>`.
 - **Once per clone:** `git config core.hooksPath .agents/githooks` (pre-push and commit-msg guards); `.agents/scripts/setup_git.sh` when `.gitattributes` names generated files.

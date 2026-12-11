@@ -5,7 +5,8 @@
 # never tracked: task queue, feedback log, logs), so builders tick the real task file at its usual relative path.
 #
 # Usage: .agents/scripts/worktree.sh T-NNN           create ../<repo>-wt/T-NNN on new branch task/T-NNN from origin's default branch
-#        .agents/scripts/worktree.sh --remove T-NNN  remove it (the branch stays)
+#        .agents/scripts/worktree.sh exp-NAME        the same for an experiment (prototype flow): branch exp/NAME
+#        .agents/scripts/worktree.sh --remove ID     remove it (the branch stays)
 set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 cd "$root"
@@ -28,7 +29,8 @@ fi
 base=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##') || true
 base=${base:-main}
 git fetch -q origin
-git worktree add -q -b "task/$id" "$wt" "origin/$base"
+case "$id" in exp-?*) branch="exp/${id#exp-}" ;; *) branch="task/$id" ;; esac
+git worktree add -q -b "$branch" "$wt" "origin/$base"
 mode=$("$root/.agents/scripts/conf.sh" get mode)
 linked=()
 for p in "${setup[@]}"; do
@@ -39,5 +41,5 @@ if [ -d .agents/state ] && [ -d "$wt/.agents" ] && [ ! -L "$wt/.agents" ]; then
   if [ ! -e "$wt/.agents/state" ]; then ln -s "$root/.agents/state" "$wt/.agents/state"; linked+=(.agents/state)
   else echo "warning: $wt/.agents/state is tracked by git, so it can't be linked: untrack it (check_layout.sh says how)" >&2; fi
 fi
-echo "$wt (mode $mode, branch task/$id from origin/$base, linked: ${linked[*]:-none})"
+echo "$wt (mode $mode, branch $branch from origin/$base, linked: ${linked[*]:-none})"
 [ "$mode" = shared ] || [ ${#linked[@]} -gt 0 ] || echo "warning: private mode but nothing linked: the worktree has no setup" >&2

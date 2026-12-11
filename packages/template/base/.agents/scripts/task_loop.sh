@@ -23,6 +23,10 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 mode=$(.agents/scripts/conf.sh get mode)
+if [ "$(.agents/scripts/conf.sh get flow)" = prototype ]; then
+  echo "task_loop: not in the prototype flow (no queue, direct commits; .agents/prototype.md). Switch with install.sh --update --flow full" >&2
+  exit 2
+fi
 prompt_file=.agents/prompts/task_loop.md
 tasks=.agents/state/tasks
 state=.agents/state/task-loop
