@@ -28,6 +28,8 @@ Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, chec
 | GitHub Actions as the merge gate | `--ci github` |
 | a code layout strategy | `--structure monorepo` |
 | Discord remote chat on this machine | `--chat on` |
+| owner review signed with your SSH key (default: `approved` label) | `--review signed` |
+| merge without owner review | `--review none` |
 | bring an installed project up to date | `--update` (try `--dry-run` first) |
 | every option and value | `./install.sh --list` (from a clone) |
 

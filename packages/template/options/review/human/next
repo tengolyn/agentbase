@@ -1,0 +1,1 @@
+create the approved label once (gh label create approved --color 0E8A16 --description "owner approved: merge_task.sh may merge"); you add it to a PR after your review

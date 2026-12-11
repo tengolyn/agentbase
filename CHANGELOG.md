@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Owner review gate (`--review human|signed|none`, default `human`): `merge_task.sh` merges a PR only after the owner approves it, and otherwise exits 3 with the PR left open. `human` accepts the `approved` label or a GitHub approval from another account; `signed` accepts the owner's SSH signature over the PR's diff (`.agents/scripts/review.sh approve`). A new `guard_review` hook stops agents from approving. Merges now use `--match-head-commit`. Existing installs keep merging without review until `--update`.
+
 ### Changed
 - Install modes renamed for what they do: `saas` is now `private` (the default) and `common` is now `shared`. The old names still work, from the CLI and in `.agents/install.conf`, and print a note; `--update` saves the new name.
 

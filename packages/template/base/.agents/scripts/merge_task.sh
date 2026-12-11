@@ -2,14 +2,15 @@
 # The orchestrator's merge gate for one task branch (work_task step 7). Stops at the first failed step; nothing after it runs.
 # Rebase task/T-NNN on origin's default branch, refuse attribution lines (commits, PR body) and a `hold` label, run the
 # AGENTS.md Validate line on the rebased branch, push (--force-with-lease), open or reuse the PR; in `github` CI mode
-# (.agents/scripts/conf.sh get ci) also wait for its GitHub checks: failed, pending or never started = no merge. Then squash-merge, verify
+# (.agents/scripts/conf.sh get ci) also wait for its GitHub checks: failed, pending or never started = no merge. Then the owner review
+# (review.sh check, install option review; none = skip), squash-merge exactly the checked head, verify
 # MERGED, update the main checkout, remove the worktree and the local branch.
 # Works in the task worktree (../<repo>-wt/T-NNN, from worktree.sh) or in the main checkout on task/T-NNN.
 # Validate log: .agents/state/ci/T-NNN.log in the main checkout (kept after the worktree is gone; git-ignored).
 #
 # Usage: .agents/scripts/merge_task.sh T-NNN "pr body"
 #   env VALIDATE="cmd"  override the command read from the AGENTS.md Validate line
-# Exit 0 = merged, 1 = a step failed (the message names it), 2 = usage or setup error.
+# Exit 0 = merged, 1 = a step failed (the message names it), 2 = usage or setup error, 3 = waiting for the owner's review.
 # Setup change control: a diff touching AGENTS.md, CLAUDE.md, a nested AGENTS.md, .agents/agents/**, .agents/rules/**
 # or a SKILL.md needs a `setup-change:` section in the PR body naming one trigger (AGENTS.md section 7).
 # Test hook: merge_task.sh --setup-check "body" reads changed paths on stdin; exit 1 when the trigger is missing.
@@ -30,7 +31,7 @@ setup_check() {  # setup_check BODY, changed paths on stdin: 0 = fine, 1 = setup
   return 1
 }
 if [ "${1:-}" = --setup-check ]; then setup_check "${2:-}"; exit $?; fi
-[ $# -eq 2 ] && [[ $1 =~ ^T-[0-9]+$ ]] && [ -n "$2" ] || { sed -n '10,12s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+[ $# -eq 2 ] && [[ $1 =~ ^T-[0-9]+$ ]] && [ -n "$2" ] || { sed -n '11,13s/^# \{0,1\}//p' "$0" >&2; exit 2; }
 T=$1 BODY=$2
 here=$(cd "$(dirname "$0")" && pwd)
 MAIN=$(cd "$here" && cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)
@@ -85,7 +86,11 @@ if [ "$ci" = github ]; then
   echo "github checks: pass"
 fi
 
-gh pr merge "$N" --squash --delete-branch >>"$LOG" 2>&1 || true  # local branch delete fails inside a worktree
+rc=0; "$here/review.sh" check "$N" || rc=$?
+[ "$rc" = 0 ] || { [ "$rc" = 3 ] && die "REVIEW WAITING: PR #$N is not merged until the owner approves; re-run merge_task.sh $T then (the task stays active)" 3
+  die "review check failed (exit $rc)" "$rc"; }
+sha=$(git rev-parse HEAD)
+gh pr merge "$N" --squash --delete-branch --match-head-commit "$sha" >>"$LOG" 2>&1 || true  # local branch delete fails inside a worktree
 [ "$(gh pr view "$N" --json state -q .state)" = MERGED ] || die "PR #$N not merged (log $LOG)"
 cd "$MAIN"
 if [ "$dir" = "$WT" ]; then "$here/worktree.sh" --remove "$T" >/dev/null || echo "merge_task $T: remove $WT by hand" >&2

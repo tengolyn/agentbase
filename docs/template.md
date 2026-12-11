@@ -12,16 +12,17 @@ What ships into a project. Inside a project, `.agents/README.md` is the agents' 
 | `.agents/third-party.md` | intake rule for outside code, packages and agent text, plus its audit log |
 | `.agents/templates/task.md`, `.agents/state/tasks/` | task queue; folder = status; checkbox lists ticked as work is done; `.agents/state/` is local in every mode and linked into each worktree (one shared queue) |
 | `.agents/state/feedback.md` | owner feedback log (`capture_feedback`); local |
-| `.agents/scripts/`, `.agents/prompts/` | task loop, layout check (generated links, size and shape budgets, hooks), `worktree.sh` (task worktree with the ignored setup linked in), `merge_task.sh` (the merge gate, incl. the `setup-change:` trigger check), `ci.sh` + `.agents/ci_steps` (optional changed-only local CI), `setup_git.sh` (merge driver for generated files), `usage_report.py` (tokens by role and model from the Claude Code transcripts), `checklist_status.py` (checklist item status and gaps from the tasks) |
+| `.agents/scripts/`, `.agents/prompts/` | task loop, layout check (generated links, size and shape budgets, hooks), `worktree.sh` (task worktree with the ignored setup linked in), `merge_task.sh` (the merge gate, incl. the `setup-change:` trigger check and the owner review), `review.sh` (owner review: `check`, owner-only `approve` and `init`), `ci.sh` + `.agents/ci_steps` (optional changed-only local CI), `setup_git.sh` (merge driver for generated files), `usage_report.py` (tokens by role and model from the Claude Code transcripts), `checklist_status.py` (checklist item status and gaps from the tasks) |
 | `.agents/rules/` | path rules (frontmatter `paths:`): `docstrings`, `tests` |
 | `.agents/protected` | protected paths, one glob per line; read by the `protect_paths` hook |
-| `.agents/hooks/` | Claude Code hooks: `protect_paths.py` (blocks edits to protected paths), `session_context.sh` (who's who after compaction) |
+| `.agents/hooks/` | Claude Code hooks: `protect_paths.py` (blocks edits to protected paths), `guard_review.py` (blocks agents approving PRs), `session_context.sh` (who's who after compaction) |
 | `.agents/githooks/` | `pre-push` refuses direct pushes to the default branch; `commit-msg` refuses attribution lines |
 | `.agents/scripts/gen_claude_links.py` | generates `.claude/agents/`, `.claude/skills/`, `.claude/rules/` and nested `CLAUDE.md` from `.agents/` (stdlib Python; `--check` in `check_layout.sh`) |
 | `.claude/skills/`, `.claude/agents/`, `.claude/rules/` | generated Claude Code links to the above; never hand-edited |
 | `.claude/link_params.json` | Claude-only link fields per role and skill (`model`, `tools`, `effort`, `maxTurns`, `disable-model-invocation`) |
 | `.claude/settings.json` | wires the two hooks; `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` so no sub-agent silently inherits the main session's model |
-| `.agents/scripts/conf.sh` | reads the install options (`conf.sh get KEY`); `check_layout.sh`, `worktree.sh`, `merge_task.sh` and `task_loop.sh` use it |
+| `.agents/scripts/conf.sh` | reads the install options (`conf.sh get KEY`); `check_layout.sh`, `worktree.sh`, `merge_task.sh`, `review.sh` and `task_loop.sh` use it |
 | `exclude` | not copied: lines for the managed block in `.git/info/exclude` (every mode) |
 | `.agents/install.conf` | not in the template: written by the installer |
+| `.agents/approvers` | not in the template: the owner's public keys for `--review signed`, written by `review.sh init`; a protected path |
 | `.github/workflows/validate.yml`, `.agents/structure.md`, `.agents/scripts/structure_check.sh` | not in the template: from the chosen option values (`packages/template/options/`) |

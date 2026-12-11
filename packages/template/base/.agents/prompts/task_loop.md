@@ -15,6 +15,7 @@ You are one iteration of the task loop for this repo. You are the `orchestrator`
 # Do
 - Per task, skill `work_task`: claim (`owner: task-loop`) → plan boxes → branch or `.agents/scripts/worktree.sh T-NNN` → build with tests and docs, ticking boxes as they become true → Validate → `verify_result` → `.agents/scripts/merge_task.sh T-NNN "<pr body>"` (skill `pull_request`) → close with every box ticked.
 - Merge parallel branches one at a time; `merge_task.sh` rebases each on the latest default branch.
+- If `merge_task.sh` exits 3 (waiting for the owner's review), leave the PR open and the task in `active/`, log the PR link in the task, and move on; never approve it yourself. Tasks that depend on it wait.
 - If `merge_task.sh` stops on GitHub checks that failed outside our code or never started (runner, billing), re-run it once; if it stops again, leave the PR open and say so in the task log. Never merge past it.
 - A setup improvement you notice (`improve_setup`) is only proposed: a held task, never built here.
 
@@ -24,7 +25,7 @@ You are one iteration of the task loop for this repo. You are the `orchestrator`
 - `private` mode: never commit setup files (`AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`). `shared` mode: commit them only when the task needs it; task files are local in both modes. Never `git add -f`.
 - Never push to the default branch, never force-push except `--force-with-lease` on your own `task/*` branch, never rewrite history on the default branch, never change repo settings or secrets.
 - No new paid services, no network calls in tests.
-- Never lift a hold, never weaken a task's done-when, a test or a safety check to make progress; never tick a box that is not true.
+- Never approve a PR, add the `approved` label, or run `review.sh approve` or `init`; never lift a hold, never weaken a task's done-when, a test or a safety check to make progress; never tick a box that is not true.
 
 # Project hard limits
 - <commands or paths this project's loop must never touch; fill on install, or delete this section>

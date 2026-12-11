@@ -12,7 +12,7 @@ Install options in `install.conf` (read them with `scripts/conf.sh get KEY`; rul
 | `skills/<name>/SKILL.md` | procedures (Agent Skills format: frontmatter `name`, `description`): `verify_intent` (echo the owner's request, get an OK before work), `work_task`, `add_task`, `delegate_task`, `verify_result`, `commit`, `pull_request`, `create_skill`, `create_agent`; self-evolving, owner-approved: `capture_feedback` (owner critiques + data points, reviewed with the owner), `improve_setup` (repeats become tooling after the owner's OK) |
 | `rules/<name>.md` | path rules (frontmatter `paths:` globs): `docstrings`, `tests`; loaded when matching files are touched |
 | `protected` | protected paths, one glob per line (`!` = allowed exception); read by `hooks/protect_paths.py` |
-| `hooks/` | Claude Code hooks wired in `.claude/settings.json`: `protect_paths.py` (PreToolUse: blocks edits to protected paths), `session_context.sh` (SessionStart compact: re-prints AGENTS.md section 0) |
+| `hooks/` | Claude Code hooks wired in `.claude/settings.json`: `protect_paths.py` (PreToolUse: blocks edits to protected paths), `guard_review.py` (PreToolUse Bash: blocks agents approving PRs or changing `approvers`), `session_context.sh` (SessionStart compact: re-prints AGENTS.md section 0) |
 | `templates/` | `task.md` (checkbox lists: done-when, plan, gates; ticked as each is true) |
 | `prompts/task_loop.md`, `scripts/task_loop.sh` | the task loop: fresh headless Claude sessions working only on queued tasks, one wave each (independent ready tasks in parallel, else one), until no task is ready; logs in `state/task-loop/` |
 | `third-party.md` | intake rule for outside code, packages and agent text (pin, isolate, read, scan, vendor) and its audit log; vendored agent text in `skills/vendor/<name>/` with a `SOURCE.md` |
@@ -23,8 +23,9 @@ Install options in `install.conf` (read them with `scripts/conf.sh get KEY`; rul
 | `scripts/worktree.sh` | task worktree with the setup linked in (`worktree.sh T-NNN`, `--remove T-NNN`) |
 | `scripts/ci.sh`, `ci_steps` | optional changed-only local CI: runs the steps in `ci_steps` (name, path prefixes, command) whose paths the change touches, one at a time, one summary table (`--all`, `--base REF`, `--plan`) |
 | `scripts/setup_git.sh` | once per clone: the `ours` merge driver for generated files named in `.gitattributes` (`<path> merge=ours`); `check_layout.sh` fails when they are named but the driver is unset |
-| `scripts/merge_task.sh` | the orchestrator's merge gate (`merge_task.sh T-NNN "pr body"`): rebase, attribution, setup-change and `hold` checks, Validate, PR, GitHub checks in `github` CI mode, squash-merge, cleanup; log in `state/ci/` (local) |
-| `install.conf`, `scripts/conf.sh` | install options (`mode`, `ci`, `structure`, `chat`, `template` = the AgentBase commit), written by the installer; scripts read them only through `conf.sh get KEY` (falls back to the old `mode`, `ci`, `structure` files) |
+| `scripts/merge_task.sh` | the orchestrator's merge gate (`merge_task.sh T-NNN "pr body"`): rebase, attribution, setup-change and `hold` checks, Validate, PR, GitHub checks in `github` CI mode, owner review, squash-merge, cleanup; exit 3 = waiting for the owner's review; log in `state/ci/` (local) |
+| `scripts/review.sh`, `approvers` | the owner review gate (install option `review`): `check PR` (used by `merge_task.sh`), and for the owner only `approve PR` (signs the PR's diff in the owner's terminal) and `init` (adds the owner's public key to `approvers`, a protected path) |
+| `install.conf`, `scripts/conf.sh` | install options (`mode`, `ci`, `structure`, `chat`, `review`, `template` = the AgentBase commit), written by the installer; scripts read them only through `conf.sh get KEY` (falls back to the old `mode`, `ci`, `structure` files) |
 | `structure.md`, `scripts/structure_check.sh` | optional code layout strategy (installer `--structure`): layout and rules, check run by `check_layout.sh` |
 | `githooks/` | `pre-push` refuses direct pushes to the default branch; `commit-msg` refuses attribution lines (`git config core.hooksPath .agents/githooks`) |
 | `scripts/gen_claude_links.py` | writes the Claude Code files from this folder: `.claude/agents/`, `.claude/skills/`, `.claude/rules/`, a `CLAUDE.md` (`@AGENTS.md`) beside each nested `AGENTS.md`; Claude-only params in `.claude/link_params.json`; `--check` (run by `check_layout.sh`) |
@@ -54,11 +55,12 @@ Claude Code finds the skills through `.claude/skills/<name>/SKILL.md`, the roles
 Work comes from the task queue (skill `work_task`; new work: `verify_intent`, then `add_task`; sub-agents via `delegate_task` + `verify_result`).
 
 ```
-claim task → branch (or `scripts/worktree.sh T-NNN`) → commit (one logical change each, `commit`) → Validate → merge gate (`scripts/merge_task.sh`, body per `pull_request`: rebase, Validate, PR, CI, squash-merge, delete branch) → close task with evidence
+claim task → branch (or `scripts/worktree.sh T-NNN`) → commit (one logical change each, `commit`) → Validate → merge gate (`scripts/merge_task.sh`, body per `pull_request`: rebase, Validate, PR, CI, owner review, squash-merge, delete branch) → close task with evidence
 ```
 
 - Each commit leaves Validate green. Check `git diff --stat`: only files in scope, no secrets or local data; setup files only in `shared` mode.
 - **CI mode** (`conf.sh get ci`): `local` = Validate on the rebased branch is the only CI (no GitHub Actions); `github` = that, then the PR's GitHub checks green. A check that never started counts as red.
+- **Owner review** (`conf.sh get review`): `human` = the PR needs the `approved` label or a GitHub approval from another account; `signed` = the owner's signature over the PR's diff (`scripts/review.sh approve PR` in the owner's terminal; a code change after it voids it); `none` = no review. Until then `merge_task.sh` exits 3, the PR stays open and the task stays in `active/`; re-run it after the approval.
 - Branch from the default branch, never from an open PR; land shared contracts first. Why: a stacked branch rebases twice.
 - Revert with `git revert` through the same loop.
 

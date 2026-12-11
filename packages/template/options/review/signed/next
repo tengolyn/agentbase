@@ -1,0 +1,2 @@
+add your public key: .agents/scripts/review.sh init [~/.ssh/id_ed25519.pub]; use a key with a passphrase or a hardware key, not loaded into an ssh-agent the agents can reach
+approve a PR from your own terminal: .agents/scripts/review.sh approve <PR>

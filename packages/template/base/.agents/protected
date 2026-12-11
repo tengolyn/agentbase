@@ -4,5 +4,6 @@
 .env.*
 !.env.example
 .claude/settings.json
+.agents/approvers
 # <local data dir>/*
 # <owner-only files, e.g. owner notes, billing or production config>

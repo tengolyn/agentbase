@@ -1,0 +1,1 @@
+the owner's SSH signature over each PR's diff (.agents/scripts/review.sh approve, in the owner's terminal); agents can't fake it

@@ -57,6 +57,7 @@ for h in .agents/hooks/* .agents/githooks/*; do [ -e "$h" ] && { [ -x "$h" ] || 
 if [ -f .claude/settings.json ]; then
   grep -q 'protect_paths.py' .claude/settings.json || err ".claude/settings.json: PreToolUse hook protect_paths.py not wired"
   grep -q 'session_context.sh' .claude/settings.json || err ".claude/settings.json: SessionStart hook session_context.sh not wired"
+  grep -q 'guard_review.py' .claude/settings.json || err ".claude/settings.json: PreToolUse hook guard_review.py not wired"
 fi
 [ -f .agents/protected ] || err "missing .agents/protected (protected paths, one glob per line)"
 for f in .claude/skills/*/SKILL.md .claude/agents/*.md .agents/README.md AGENTS.md CLAUDE.md; do
@@ -112,6 +113,14 @@ if top=$(git rev-parse --show-toplevel 2>/dev/null) && [ "$top" = "$(pwd -P)" ];
       if [ -z "$wfs" ]; then err "ci github: no .github/workflows: re-run install.sh --ci github, or set ci=local in .agents/install.conf"
       else ph=$(grep -l '<AGENTS.md Validate line>' $wfs 2>/dev/null | tr '\n' ' '); [ -z "$ph" ] || err "ci github: fill the Validate run line in $ph"; fi ;;
     *) err ".agents/install.conf: unknown ci '$ci' (local or github)" ;;
+  esac
+  # owner review before a merge: signed needs a key to check against
+  r=$($conf get review)
+  case "$r" in
+    none|human) ;;
+    signed) grep -qE '^[^#[:space:]]+[[:space:]]+(ssh-|ecdsa-|sk-)' .agents/approvers 2>/dev/null \
+      || err "review signed: no key in .agents/approvers: the owner runs .agents/scripts/review.sh init" ;;
+    *) err ".agents/install.conf: unknown review '$r' (human, signed or none)" ;;
   esac
   # structure strategy (optional): doc required; its check runs when shipped
   s=$($conf get structure)

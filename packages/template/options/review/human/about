@@ -1,0 +1,1 @@
+the owner approves each PR before merge_task.sh merges it: label approved, or a GitHub review from another account

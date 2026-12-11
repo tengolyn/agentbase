@@ -5,6 +5,10 @@
       {
         "matcher": "Edit|Write|NotebookEdit",
         "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/protect_paths.py\""}]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/guard_review.py\""}]
       }
     ],
     "SessionStart": [

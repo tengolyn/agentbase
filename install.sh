@@ -6,7 +6,7 @@
 # post.sh, next); this script has no per-option code.
 #
 # Usage: install.sh [--mode private|shared] [--ci local|github] [--structure none|NAME] [--chat on|off]
-#                   [--target DIR] [--update] [--dry-run] [--list] [--help]
+#                   [--review human|signed|none] [--target DIR] [--update] [--dry-run] [--list] [--help]
 #   --<option> V   a value folder of packages/template/options/<option>/ (--list shows them); omitted = the saved value from
 #                  .agents/install.conf (or the old .agents/mode, ci, structure files), else the default
 #   --update       also bring existing setup files current: a file equal to any past template version is replaced;
@@ -108,6 +108,7 @@ for k in "${keys[@]}"; do
   v=$(get cli "$k"); [ -n "$v" ] || v=$(get saved "$k"); [ -n "$v" ] || v=$(get def "$k")
   [ -d "$opts_dir/$k/$v" ] || { echo ".agents/install.conf: unknown $k '$v': $(values "$k")" >&2; exit 2; }
   s=$(get saved "$k"); if [ -n "$s" ] && [ "$s" != "$v" ]; then notes+=("$k: $s -> $v (saved)"); fi
+  if [ -z "$s" ] && [ -n "$(get saved mode)" ]; then notes+=("$k: new option, set to $v ($([ -n "$(get cli "$k")" ] && echo given || echo "the default; --$k to change"))"); fi
   put val "$k" "$v"
 done
 mode=$(get val mode)
