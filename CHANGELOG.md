@@ -2,7 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-11
+
+Upgrade with `install.sh --update`: existing settings carry over, old mode names are saved under the new ones, and the update turns on the owner review gate (`--review human`); pass `--review none` to keep merging without review.
 
 ### Added
 - Prototype flow (`--flow full|prototype`, default `full`): `prototype` follows `.agents/prototype.md` for speed: act by default with assumptions logged, a Quick check line (new in `AGENTS.md`) instead of full Validate, one log (`.agents/state/proto.md`) instead of task files, the main session writes code, direct commits to the default branch (the `pre-push` gate allows them only in this flow), checkpoint tags, parallel experiments on `worktree.sh exp-NAME`, stubs instead of waiting. Safety rules always hold; `task_loop.sh` refuses to run. `--update --flow full` prints the Graduate steps.
@@ -23,4 +25,5 @@ First public release.
 - Remote chat (`packages/remote-chat/`): a Discord session per project for Claude Code.
 - Apache-2.0 license.
 
+[0.2.0]: https://github.com/tengolyn/agentbase/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tengolyn/agentbase/releases/tag/v0.1.0

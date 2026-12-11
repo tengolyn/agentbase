@@ -17,10 +17,10 @@ Alpha (0.x): options and shipped files can still change between minor versions; 
 From the project root (a git repo), pinned to a release:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.1.0/install.sh | AGENTBASE_REF=v0.1.0 bash
+curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.2.0/install.sh | AGENTBASE_REF=v0.2.0 bash
 ```
 
-Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --target /path/to/project`. Latest unreleased: replace both `v0.1.0` with `main`.
+Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --target /path/to/project`. Latest unreleased: replace both `v0.2.0` with `main`.
 
 | Want | Add |
 |---|---|
