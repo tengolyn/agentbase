@@ -5,7 +5,7 @@
 # packages/template/options/defaults.conf. An option is a folder packages/template/options/<option>/<value>/ (about, files/, exclude,
 # post.sh, next); this script has no per-option code.
 #
-# Usage: install.sh [--mode saas|common] [--ci local|github] [--structure none|NAME] [--chat on|off]
+# Usage: install.sh [--mode private|shared] [--ci local|github] [--structure none|NAME] [--chat on|off]
 #                   [--target DIR] [--update] [--dry-run] [--list] [--help]
 #   --<option> V   a value folder of packages/template/options/<option>/ (--list shows them); omitted = the saved value from
 #                  .agents/install.conf (or the old .agents/mode, ci, structure files), else the default
@@ -13,21 +13,24 @@
 #                  one the project changed gets a 3-way merge against its closest past version, written only when
 #                  clean; conflicts are listed for a hand merge. Migrates the old state files into install.conf
 #   --list         print every option and its values, then exit
-#   positional saas|common|base still works (deprecated: use --mode); --chat alone = --chat on
-#   from a clone:  ./install.sh --mode saas --target /path/to/project
-#   remote:        curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/main/install.sh | bash -s -- --mode saas
+#   old mode names saas (= private), common (= shared) and positional saas|common|base still work (deprecated)
+#   --chat alone = --chat on
+#   from a clone:  ./install.sh --mode private --target /path/to/project
+#   remote:        curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/main/install.sh | bash -s -- --mode private
 #   pin a release: AGENTBASE_REF=v0.1.0 (a tag or branch the remote install clones; default = the default branch)
 set -euo pipefail
 
 repo_url=${AGENTBASE_REPO:-https://github.com/tengolyn/agentbase.git}  # override for testing
 ref=${AGENTBASE_REF:-}  # tag or branch to install from (remote install only)
-usage() { sed -n '2,19p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,20p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
 
 target=. dry=0 update=0 list=0
 notes=() cli_keys=()
 # bash 3 compatible (macOS /bin/bash): per-option values live in variables named <kind>_<option>
 put() { printf -v "$1_$2" '%s' "$3"; }
 get() { local n="$1_$2"; printf '%s' "${!n:-}"; }
+# renamed values (0.2.0): old name -> new name; the old names still work, with a note
+renamed() { case "$1=$2" in mode=saas|mode=base) echo private ;; mode=common) echo shared ;; *) echo "$2" ;; esac; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --target) target="$2"; shift ;;
@@ -39,10 +42,14 @@ while [ $# -gt 0 ]; do
     --*) k=${1#--}; [[ $k =~ ^[a-z_]+$ ]] || { echo "unknown option $1 (see --help)" >&2; exit 2; }
       [ $# -gt 1 ] && [[ $2 != -* ]] || { echo "$1 needs a value (see --list)" >&2; exit 2; }; put cli "$k" "$2"; cli_keys+=("$k"); shift ;;
     saas|common|base) [ -z "$(get cli mode)" ] || { echo "one mode only" >&2; exit 2; }
-      v=$1; [ "$v" = base ] && v=saas; put cli mode "$v"; cli_keys+=(mode); notes+=("positional mode '$1' is deprecated: use --mode $v") ;;
+      v=$(renamed mode "$1"); put cli mode "$v"; cli_keys+=(mode); notes+=("positional mode '$1' is deprecated: use --mode $v") ;;
     *) echo "unknown argument $1 (see --help)" >&2; exit 2 ;;
   esac
   shift
+done
+for k in ${cli_keys[@]+"${cli_keys[@]}"}; do
+  v=$(get cli "$k"); n=$(renamed "$k" "$v")
+  if [ "$n" != "$v" ]; then put cli "$k" "$n"; notes+=("--$k $v is renamed: use --$k $n"); fi
 done
 
 # source: the clone this script sits in, else a fresh clone (piped from curl); --update reads past template versions
@@ -94,6 +101,10 @@ elif [ -f "$target/.agents/mode" ]; then
 fi
 for f in mode ci structure; do [ -f "$target/.agents/$f" ] && old_files+=(".agents/$f"); done
 for k in "${keys[@]}"; do
+  s=$(get saved "$k"); n=$(renamed "$k" "$s")
+  if [ -n "$s" ] && [ "$n" != "$s" ]; then put saved "$k" "$n"; notes+=("$k '$s' is now called '$n' (saved)"); fi
+done
+for k in "${keys[@]}"; do
   v=$(get cli "$k"); [ -n "$v" ] || v=$(get saved "$k"); [ -n "$v" ] || v=$(get def "$k")
   [ -d "$opts_dir/$k/$v" ] || { echo ".agents/install.conf: unknown $k '$v': $(values "$k")" >&2; exit 2; }
   s=$(get saved "$k"); if [ -n "$s" ] && [ "$s" != "$v" ]; then notes+=("$k: $s -> $v (saved)"); fi
@@ -101,9 +112,9 @@ for k in "${keys[@]}"; do
 done
 mode=$(get val mode)
 if [ -n "$(get saved mode)" ] && [ "$(get saved mode)" != "$mode" ]; then
-  notes+=("mode changed: $([ "$mode" = common ] && echo "commit the setup through a PR" || echo "untrack the setup (git rm -r --cached AGENTS.md CLAUDE.md .agents .claude), then commit")")
+  notes+=("mode changed: $([ "$mode" = shared ] && echo "commit the setup through a PR" || echo "untrack the setup (git rm -r --cached AGENTS.md CLAUDE.md .agents .claude), then commit")")
 fi
-if [ "$mode" = common ] && [ -n "$(git -C "$target" ls-files -- .agents/state 2>/dev/null | head -1)" ]; then
+if [ "$mode" = shared ] && [ -n "$(git -C "$target" ls-files -- .agents/state 2>/dev/null | head -1)" ]; then
   notes+=(".agents/state is tracked but now local in every mode (worktree.sh links it into worktrees): copy it aside, git rm -r --cached .agents/state, merge that through a PR, then copy it back into each checkout")
 fi
 
@@ -128,7 +139,7 @@ if [ "$dry" = 0 ]; then
     for k in "${keys[@]}"; do echo "$k=$(get val "$k")"; done; echo "template=$sha"; } > "$conf"
   for f in ${old_files[@]+"${old_files[@]}"}; do rm -f "$target/$f"; done
 fi
-[ ${#old_files[@]} -eq 0 ] || notes+=("migrated ${old_files[*]} into .agents/install.conf$([ "$mode" = common ] && echo "; commit the removal" || true)")
+[ ${#old_files[@]} -eq 0 ] || notes+=("migrated ${old_files[*]} into .agents/install.conf$([ "$mode" = shared ] && echo "; commit the removal" || true)")
 
 # .git/info/exclude: one managed block = base lines + the chosen values' fragments. Lines any template fragment owns,
 # and the block of an earlier run, are dropped from the rest of the file, so a mode switch leaves no stale line.
@@ -189,7 +200,7 @@ if [ "$update" = 1 ] && [ -f "$root/packages/template/retired" ]; then
       [ "$dry" = 1 ] || { rm -f "$tgt"; rmdir "$(dirname "$tgt")" 2>/dev/null || true; }; rrows+=("removed   $rel (retired)")
     else rrows+=("retired   $rel (changed by the project: move its project lines to the replacement, then delete it)"); fi
   done < "$root/packages/template/retired"
-  [ ${#rrows[@]} -eq 0 ] || { echo "retired: ${#rrows[@]} file(s)$([ "$dry" = 1 ] && echo " (dry run: nothing written)")$([ "$mode" = common ] && echo "; commit the removal")"; printf '  %s\n' "${rrows[@]}"; }
+  [ ${#rrows[@]} -eq 0 ] || { echo "retired: ${#rrows[@]} file(s)$([ "$dry" = 1 ] && echo " (dry run: nothing written)")$([ "$mode" = shared ] && echo "; commit the removal")"; printf '  %s\n' "${rrows[@]}"; }
 fi
 if [ ${#skipped[@]} -gt 0 ]; then
   echo "skipped (already exist, merge by hand or re-run with --update): ${#skipped[@]}"

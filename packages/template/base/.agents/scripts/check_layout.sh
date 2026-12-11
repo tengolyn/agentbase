@@ -78,25 +78,25 @@ for f in .agents/state/tasks/done/T-*.md; do
 done
 [ -f .agents/state/feedback.md ] || err "missing .agents/state/feedback.md (owner feedback log, skill capture_feedback)"
 
-# in a project (this dir is the repo root): options from .agents/install.conf via conf.sh. saas: setup local only, git
-# tracks none of it. common: setup committed, so it must not be ignored. Both: .env ignored.
+# in a project (this dir is the repo root): options from .agents/install.conf via conf.sh. private: setup local only, git
+# tracks none of it. shared: setup committed, so it must not be ignored. Both: .env ignored.
 if top=$(git rev-parse --show-toplevel 2>/dev/null) && [ "$top" = "$(pwd -P)" ]; then
   conf=.agents/scripts/conf.sh
   mode=$($conf get mode)
   case "$mode" in
-    saas)
+    private)
       tracked=$(git ls-files -- AGENTS.md CLAUDE.md .agents .claude | head -5 | tr '\n' ' ')
-      [ -z "$tracked" ] || err "saas mode: setup files tracked by git (git rm -r --cached them): $tracked"
+      [ -z "$tracked" ] || err "private mode: setup files tracked by git (git rm -r --cached them): $tracked"
       { git check-ignore -q --no-index AGENTS.md && git check-ignore -q --no-index .agents; } \
-        || err "saas mode: setup not ignored: run install.sh saas or add the template exclude lines to .git/info/exclude" ;;
-    common)
+        || err "private mode: setup not ignored: run install.sh --mode private or add the template exclude lines to .git/info/exclude" ;;
+    shared)
       ! git check-ignore -q --no-index AGENTS.md && ! git check-ignore -q --no-index .agents \
-        || err "common mode: setup is ignored, so it can't be committed: remove the setup lines from .git/info/exclude"
+        || err "shared mode: setup is ignored, so it can't be committed: remove the setup lines from .git/info/exclude"
       ttracked=$(git ls-files -- .agents/state | head -5 | tr '\n' ' ')
       [ -z "$ttracked" ] || err ".agents/state is local in every mode (worktree.sh links it), but tracked: $ttracked(copy .agents/state aside, git rm -r --cached .agents/state, commit, then copy it back: pulling that commit deletes the files in every checkout, this one too)"
       git check-ignore -q --no-index .agents/state \
         || err ".agents/state not ignored: re-run install.sh (adds the template [all] exclude lines)" ;;
-    *) err ".agents/install.conf: unknown mode '$mode' (saas or common)" ;;
+    *) err ".agents/install.conf: unknown mode '$mode' (private or shared)" ;;
   esac
   git check-ignore -q --no-index .env || err ".env not ignored: add the template [all] exclude lines to .git/info/exclude"
   # generated files: a `merge=ours` line in .gitattributes needs the driver, else git falls back to a text merge

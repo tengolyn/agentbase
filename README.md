@@ -2,8 +2,8 @@
 
 An agentic development environment for Claude Code: drop roles, skills, a task queue and a task loop into any project with one command.
 
-- `saas` mode (default): the setup stays git-ignored; the project repo holds application code only.
-- `common` mode: the setup is committed with the project.
+- `private` mode (default): the setup stays git-ignored; the project repo holds application code only.
+- `shared` mode: the setup is committed with the project.
 
 ## Status
 Alpha (0.x): options and shipped files can still change between minor versions; `--update` merges them into installed projects. Changes: [CHANGELOG.md](CHANGELOG.md).
@@ -17,14 +17,14 @@ Alpha (0.x): options and shipped files can still change between minor versions; 
 From the project root (a git repo), pinned to a release:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.1.0/install.sh | AGENTBASE_REF=v0.1.0 bash -s -- --mode saas
+curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.1.0/install.sh | AGENTBASE_REF=v0.1.0 bash
 ```
 
-Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --mode saas --target /path/to/project`. Latest unreleased: replace both `v0.1.0` with `main`.
+Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --target /path/to/project`. Latest unreleased: replace both `v0.1.0` with `main`.
 
 | Want | Add |
 |---|---|
-| setup committed with the project | `--mode common` |
+| setup committed with the project | `--mode shared` (`--mode common` up to v0.1.0) |
 | GitHub Actions as the merge gate | `--ci github` |
 | a code layout strategy | `--structure monorepo` |
 | Discord remote chat on this machine | `--chat on` |
@@ -40,8 +40,8 @@ Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, chec
 The installer prints these steps too; why each matters: [docs/install.md](docs/install.md#after-install).
 
 ## Uninstall
-- `saas`: delete `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`; remove the `# >>> AgentBase` … `# <<< AgentBase` block from `.git/info/exclude`; `git config --unset core.hooksPath`.
-- `common`: the same files through `git rm -r`, committed through a PR.
+- `private`: delete `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`; remove the `# >>> AgentBase` … `# <<< AgentBase` block from `.git/info/exclude`; `git config --unset core.hooksPath`.
+- `shared`: the same files through `git rm -r`, committed through a PR.
 
 ## Docs
 - [docs/install.md](docs/install.md): options, update, state, switching modes

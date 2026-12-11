@@ -1,6 +1,6 @@
 # Product checklist: what the finished <project> is
 
-Definition of done as outcomes, owned by the owner. Local in `saas` mode, committed in `common` (`.agents/scripts/conf.sh get mode`). Progress is not written here: tasks name the item they serve (`checklist: C3`) and `python3 .agents/scripts/checklist_status.py` derives each item's status and lists the items with no task (the gaps).
+Definition of done as outcomes, owned by the owner. Local in `private` mode, committed in `shared` (`.agents/scripts/conf.sh get mode`). Progress is not written here: tasks name the item they serve (`checklist: C3`) and `python3 .agents/scripts/checklist_status.py` derives each item's status and lists the items with no task (the gaps).
 
 Rules:
 - One item = one outcome a user or the owner can observe, checkable by a test or a command; never a step. Why: an outcome stays one line however many tasks it takes.

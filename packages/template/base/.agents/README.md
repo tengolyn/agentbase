@@ -3,8 +3,8 @@
 Agents (Claude Code sessions, sub-agents, task loop) read [AGENTS.md](../AGENTS.md) first, then this file.
 
 Install options in `install.conf` (read them with `scripts/conf.sh get KEY`; rules in [AGENTS.md](../AGENTS.md) Hard rules). Mode:
-- `saas`: setup **local only** (`AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` ignored via `.git/info/exclude`); the project repo holds application code only. Keep a private copy of the setup.
-- `common`: setup committed with the project; changes go through PRs.
+- `private`: setup **local only** (`AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/` ignored via `.git/info/exclude`); the project repo holds application code only. Keep a private copy of the setup.
+- `shared`: setup committed with the project; changes go through PRs.
 
 | folder | what |
 |---|---|
@@ -40,7 +40,7 @@ Claude Code finds the skills through `.claude/skills/<name>/SKILL.md`, the roles
 - **Pick order:** `planned/` tasks whose `depends:` are all in `done/`, then lowest `priority`, then lowest id.
 - **Boxes:** done-when, plan and gates are `- [ ]` lists, ticked the moment each is true (`n/a: <why>` when it does not apply). Why: the file shows progress to the owner and to the next session.
 - **Done** only with evidence in the `## Log` (PR number, merged sha, test count). Every box ticked; `check_layout.sh` refuses an open box in `done/`. Why: a task closed on a claim hides gaps.
-- **Code tasks** run on a branch `task/T-NNN` (worktree via `scripts/worktree.sh T-NNN` when agents work in parallel: in `saas` mode a plain `git worktree add` lacks the ignored setup), PR per the Development loop below.
+- **Code tasks** run on a branch `task/T-NNN` (worktree via `scripts/worktree.sh T-NNN` when agents work in parallel: in `private` mode a plain `git worktree add` lacks the ignored setup), PR per the Development loop below.
 - `state/` (task files, feedback log, logs) is local in every mode, never tracked (`.git/info/exclude`), and `scripts/worktree.sh` links it into every worktree: one queue, same relative paths everywhere. Why: queue state changes on every claim and would conflict across branches, and a builder in a worktree must tick the real task file. Keep a private copy.
 
 ## Holds
@@ -57,7 +57,7 @@ Work comes from the task queue (skill `work_task`; new work: `verify_intent`, th
 claim task → branch (or `scripts/worktree.sh T-NNN`) → commit (one logical change each, `commit`) → Validate → merge gate (`scripts/merge_task.sh`, body per `pull_request`: rebase, Validate, PR, CI, squash-merge, delete branch) → close task with evidence
 ```
 
-- Each commit leaves Validate green. Check `git diff --stat`: only files in scope, no secrets or local data; setup files only in `common` mode.
+- Each commit leaves Validate green. Check `git diff --stat`: only files in scope, no secrets or local data; setup files only in `shared` mode.
 - **CI mode** (`conf.sh get ci`): `local` = Validate on the rebased branch is the only CI (no GitHub Actions); `github` = that, then the PR's GitHub checks green. A check that never started counts as red.
 - Branch from the default branch, never from an open PR; land shared contracts first. Why: a stacked branch rebases twice.
 - Revert with `git revert` through the same loop.

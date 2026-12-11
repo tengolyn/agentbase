@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Task worktree with the agent setup linked in. In saas mode the setup is git-ignored, so `git worktree add` alone gives
+# Task worktree with the agent setup linked in. In private mode the setup is git-ignored, so `git worktree add` alone gives
 # a checkout without AGENTS.md, skills or roles; links share one setup and one task queue with the main checkout.
-# In common mode committed setup comes with the checkout; only paths it lacks get linked, plus .agents/state (local,
+# In shared mode committed setup comes with the checkout; only paths it lacks get linked, plus .agents/state (local,
 # never tracked: task queue, feedback log, logs), so builders tick the real task file at its usual relative path.
 #
 # Usage: .agents/scripts/worktree.sh T-NNN           create ../<repo>-wt/T-NNN on new branch task/T-NNN from origin's default branch
@@ -34,10 +34,10 @@ linked=()
 for p in "${setup[@]}"; do
   if [ -e "$p" ] && [ ! -e "$wt/$p" ]; then ln -s "$root/$p" "$wt/$p"; linked+=("$p"); fi
 done
-# common mode: .agents is a real folder from git; share the local state folder (the one task queue) with this checkout
+# shared mode: .agents is a real folder from git; share the local state folder (the one task queue) with this checkout
 if [ -d .agents/state ] && [ -d "$wt/.agents" ] && [ ! -L "$wt/.agents" ]; then
   if [ ! -e "$wt/.agents/state" ]; then ln -s "$root/.agents/state" "$wt/.agents/state"; linked+=(.agents/state)
   else echo "warning: $wt/.agents/state is tracked by git, so it can't be linked: untrack it (check_layout.sh says how)" >&2; fi
 fi
 echo "$wt (mode $mode, branch task/$id from origin/$base, linked: ${linked[*]:-none})"
-[ "$mode" = common ] || [ ${#linked[@]} -gt 0 ] || echo "warning: saas mode but nothing linked: the worktree has no setup" >&2
+[ "$mode" = shared ] || [ ${#linked[@]} -gt 0 ] || echo "warning: private mode but nothing linked: the worktree has no setup" >&2

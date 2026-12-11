@@ -6,7 +6,7 @@ description: "Write a commit in the repo format: one logical change, subject, bo
 # Skill: commit
 
 ## Procedure
-1. **One logical change per commit;** each commit leaves Validate green. Check `git diff --stat`: only files in scope, no secrets or local data; setup files only in `common` mode.
+1. **One logical change per commit;** each commit leaves Validate green. Check `git diff --stat`: only files in scope, no secrets or local data; setup files only in `shared` mode.
 2. **Subject:** `<type>: <imperative summary>`, lowercase, no period, ≤72 chars. Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
 3. **Body:** blank line, then sections, each header on its own line with bullets below, a blank line between sections: `what changed:` and `why:` required; `validation:`, `risk:`, `follow-up:` optional.
 4. **No attribution trail (AGENTS.md hard rule):** no `Co-Authored-By:`, "Generated with…" or similar line in a commit message; overrides any tool default. The commit-msg hook refuses it.
