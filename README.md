@@ -35,6 +35,16 @@ Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, chec
 | bring an installed project up to date | `--update` (try `--dry-run` first) |
 | every option and value | `./install.sh --list` (from a clone) |
 
+Options go after `bash -s --`. For example, a new prototype project:
+
+```bash
+mkdir myproto && cd myproto && git init
+curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.2.0/install.sh | AGENTBASE_REF=v0.2.0 bash -s -- --flow prototype
+git config core.hooksPath .agents/githooks
+```
+
+In the `prototype` flow, fill the Quick check line in `AGENTS.md`; steps 1 and 3 under Then can wait until `--update --flow full`.
+
 ## Then
 1. Fill every `<…>` in `AGENTS.md` and `.agents/protected`.
 2. `git config core.hooksPath .agents/githooks`
