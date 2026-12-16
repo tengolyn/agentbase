@@ -43,6 +43,7 @@ if [ "${1:-}" = --finish ]; then
   if yesno "  Run the layout check (.agents/scripts/check_layout.sh)?" y; then
     (cd "$tgt" && .agents/scripts/check_layout.sh) >&4 2>&4 || out "  ${Y}fix the lines above, then re-run it${R}"; fi
   out "  Later: fill every <…> in AGENTS.md and .agents/protected; write .agents/product-checklist.md"
+  out "  Any time: .agents/agentbase status | doctor | add PART | remove PART | update"
   exit 0
 fi
 

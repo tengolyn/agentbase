@@ -10,6 +10,7 @@ Upgrade with `install.sh --update`: an install from before parts keeps every par
 - Optional parts (`--add` / `--remove`): `scout`, `reviewer`, `task-loop`, `local-ci`, `self-improve`, `rule-tests`, `rule-docstrings`, `usage-report`. A part left out ships none of its files, and the doc lines about it are dropped (`<!-- part:NAME -->` markers), so no doc points at a missing file. `--update` removes an untouched part's files when it is left out and merges its lines out; `--add` brings them back. Parts can `need` others, added automatically.
 - Presets (`--preset prototype|solo|team`): a starting set of parts and option values; flags still win. `--list` shows presets and parts.
 - `conf.sh has PART`.
+- `.agents/agentbase` in every project: `status`, `doctor` (git hooks, placeholders, tools, layout check), `list`, `add`/`remove PART` at the installed template version, `update [--ref REF]` (dry run, then a yes; never to an older version unless named).
 - Setup wizard (`packages/cli/wizard.sh`): `install.sh` with no option flags in a terminal asks Simple (preset) or Advanced (preset, then parts), shows the equivalent command, offers a dry run, and sets the git hooks at the end. Never runs without a terminal or with option flags; `--yes` skips it, `--wizard` forces it.
 
 ### Changed

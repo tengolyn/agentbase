@@ -332,7 +332,7 @@ n=0
 for line in "fill every <…> in AGENTS.md (Product, hard rules, Validate line, costly steps, links) and .agents/protected" \
             "git config core.hooksPath .agents/githooks (pre-push and commit-msg guards)" \
             "write .agents/product-checklist.md and turn its items into tasks$(inlist task-loop "$sel" && echo "; fill or delete the project hard limits in .agents/prompts/task_loop.md")" \
-            ".agents/scripts/check_layout.sh"; do n=$((n + 1)); echo "  $n. $line"; done
+            ".agents/agentbase doctor (git hooks, placeholders, tools, layout check)"; do n=$((n + 1)); echo "  $n. $line"; done
 for k in "${keys[@]}"; do
   f="$opts_dir/$k/$(get val "$k")/next"
   [ -f "$f" ] && while IFS= read -r line; do [ -n "$line" ] && { n=$((n + 1)); echo "  $n. $line"; }; done < "$f"

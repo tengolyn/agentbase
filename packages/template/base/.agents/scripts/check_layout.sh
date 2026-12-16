@@ -53,7 +53,7 @@ while IFS= read -r n; do
   { [ "$prose" -le 1 ] && ! grep -qE '^(\||```)' "$n"; } || err "$n: only a title, one intro line and - bullets (no tables, code blocks or paragraphs)"
 done < <(find . -mindepth 2 -name AGENTS.md -not -path './.git/*' -not -path '*/node_modules/*' -not -path './.agents/*' 2>/dev/null)
 # hooks: executable, and wired in .claude/settings.json when it exists
-for h in .agents/hooks/* .agents/githooks/*; do [ -e "$h" ] && { [ -x "$h" ] || err "$h: not executable (chmod +x; git update-index --chmod=+x)"; }; done
+for h in .agents/hooks/* .agents/githooks/* .agents/agentbase; do [ -e "$h" ] && { [ -x "$h" ] || err "$h: not executable (chmod +x; git update-index --chmod=+x)"; }; done
 if [ -f .claude/settings.json ]; then
   grep -q 'protect_paths.py' .claude/settings.json || err ".claude/settings.json: PreToolUse hook protect_paths.py not wired"
   grep -q 'session_context.sh' .claude/settings.json || err ".claude/settings.json: SessionStart hook session_context.sh not wired"

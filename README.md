@@ -53,7 +53,9 @@ In the `prototype` flow, fill the Quick check line in `AGENTS.md`; steps 1 and 3
 1. Fill every `<…>` in `AGENTS.md` and `.agents/protected`.
 2. `git config core.hooksPath .agents/githooks`
 3. Write `.agents/product-checklist.md` and turn its items into tasks with the agent.
-4. `.agents/scripts/check_layout.sh`
+4. `.agents/agentbase doctor`: git hooks, placeholders left, tools, layout check.
+
+Later: `.agents/agentbase status`, `list`, `add PART`, `remove PART`, `update` ([docs/install.md](docs/install.md#after-install-agentsagentbase)).
 
 The installer prints these steps too; why each matters: [docs/install.md](docs/install.md#after-install).
 

@@ -1,0 +1,120 @@
+#!/usr/bin/env bash
+# AgentBase in this project: see and change the installed setup. Shipped by the AgentBase installer; run from anywhere.
+#
+# Usage: .agents/agentbase status              parts, options, installed template, latest release (offline: no release)
+#        .agents/agentbase doctor              git hooks, <…> placeholders, tools, then check_layout.sh; exit 1 on a ✗
+#        .agents/agentbase list                every preset and part, installed ones marked
+#        .agents/agentbase add PART[,PART]     add parts, at the installed template version (no other upgrade)
+#        .agents/agentbase remove PART[,PART]  leave parts out: untouched files go, project-changed ones are listed
+#        .agents/agentbase update [--ref REF]  move to the latest release (or REF): dry run first, then apply on a yes
+#   --yes   apply without asking (add, remove, update); without a terminal, update only shows the dry run unless given
+# Env: AGENTBASE_REPO (default https://github.com/tengolyn/agentbase.git) or AGENTBASE_SRC (a local AgentBase clone)
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+conf=$root/.agents/scripts/conf.sh
+repo=${AGENTBASE_SRC:-${AGENTBASE_REPO:-https://github.com/tengolyn/agentbase.git}}
+die() { echo "agentbase: $*" >&2; exit 2; }
+usage() { sed -n '4,12s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+[ -x "$conf" ] && [ -f "$root/.agents/install.conf" ] || die "no AgentBase install here (.agents/install.conf missing)"
+tmps=(); trap 'rm -rf ${tmps[@]+"${tmps[@]}"}' EXIT
+yes=0 ref=
+cmd=${1:-}; [ $# -gt 0 ] && shift
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --yes) yes=1 ;; --ref) [ $# -gt 1 ] || die "--ref needs a value"; ref=$2; shift ;;
+    -h|--help) usage ;; -*) die "unknown option $1" ;; *) args+=("$1") ;;
+  esac
+  shift
+done
+installed=$($conf get template 2>/dev/null || echo unknown)
+
+src=
+fetch() {  # fetch [REF]: a full AgentBase clone at REF (default: the installed template commit) in $src
+  local d; d=$(mktemp -d); tmps+=("$d")
+  git clone -q "$repo" "$d/ab" 2>/dev/null || die "cannot clone $repo (offline? set AGENTBASE_SRC to a local clone)"
+  src=$d/ab
+  co "${1:-$installed}"
+}
+co() { git -C "$src" checkout -q --detach "$1" 2>/dev/null || git -C "$src" checkout -q --detach "origin/$1" 2>/dev/null \
+  || die "AgentBase has no '$1' ($repo)"; }  # a tag, commit, or branch (branches other than the default live under origin/)
+show() { sed '/^next:/,$d' | grep -vE '^(AgentBase \(|copied: 0|\.git/info/exclude: current|dry run: nothing)'; }  # installer output, trimmed
+latest_tag() { git -C "$src" tag --list 'v*' --sort=-v:refname | head -1; }
+run_install() {  # --yes only where the installer has a wizard to skip (older ones reject it)
+  if grep -q -- '--yes)' "$src/install.sh"; then bash "$src/install.sh" --yes --target "$root" "$@"; else bash "$src/install.sh" --target "$root" "$@"; fi; }
+confirm() { local a; [ "$yes" = 1 ] && return 0; { : < /dev/tty; } 2>/dev/null || return 1
+  printf '%s [y/N] ' "$1" > /dev/tty; read -r a < /dev/tty; [ "$a" = y ] || [ "$a" = Y ]; }
+
+case "$cmd" in
+  status)
+    echo "AgentBase in $root"
+    $conf list | grep -v -e '^parts=' -e '^template=' | sed 's/=/: /; s/^/  /'
+    echo "  parts: $($conf get parts 2>/dev/null || echo all)"
+    rel=$(git ls-remote --tags --refs "$repo" 'v*' 2>/dev/null | sed 's#.*refs/tags/##' | sort -t. -k1,1 -k2,2n -k3,3n | tail -1 || true)
+    at=$(git ls-remote --tags "$repo" 2>/dev/null | awk -v s="$installed" 'index($1, s) == 1 && $2 ~ /\^\{\}$/ {sub("refs/tags/", "", $2); sub("\\^\\{\\}", "", $2); print $2}' | head -1 || true)
+    echo "  template: $installed${at:+ ($at)}"
+    echo "  latest release: ${rel:-unknown (offline?)}"
+    echo "changes vs the template: .agents/agentbase update shows them (dry run first)"
+    ;;
+  doctor)
+    bad=0
+    ok() { echo "  ✓ $*"; }; no() { echo "  ✗ $*"; bad=1; }; warn() { echo "  ! $*"; }
+    echo "AgentBase doctor: $root"
+    [ "$(git -C "$root" config core.hooksPath 2>/dev/null)" = .agents/githooks ] && ok "git hooks set" \
+      || no "git hooks not set: git config core.hooksPath .agents/githooks"
+    flow=$($conf get flow)
+    # a placeholder is <…> other than the generic <role> and <project>/…; commented lines in protected are examples
+    ph=$(cd "$root" && awk -v proto="$([ "$flow" = prototype ] && echo 1)" '
+      FILENAME ~ /protected$/ && /^[ \t]*#/ { next }
+      proto && /\*\*Validate\*\*/ { next }
+      { s = $0; gsub(/<role>|<project>\//, "", s); if (s ~ /<[^<>!][^<>]*>/) print FILENAME ":" FNR ":" $0 }
+    ' AGENTS.md .agents/protected 2>/dev/null || true)
+    if [ -z "$ph" ]; then ok "no <…> placeholders left in AGENTS.md and .agents/protected"
+    else no "$(echo "$ph" | wc -l | tr -d ' ') line(s) with <…> placeholders to fill:"; echo "$ph" | cut -c1-110 | sed 's/^/      /'; fi
+    for t in git python3; do command -v "$t" >/dev/null && ok "$t" || no "$t not found"; done
+    command -v claude >/dev/null && ok "claude (Claude Code)" || warn "claude not found: install Claude Code to run the agents"
+    if [ "$flow" = full ]; then command -v gh >/dev/null && ok "gh (merge_task.sh opens and merges PRs with it)" \
+      || no "gh not found: merge_task.sh needs the GitHub CLI (brew install gh; gh auth login)"; fi
+    echo "  layout check:"
+    (cd "$root" && .agents/scripts/check_layout.sh) 2>&1 | sed 's/^/    /' || bad=1
+    [ "$bad" = 0 ] && echo "doctor: all good" || echo "doctor: fix the ✗ lines above"
+    exit "$bad"
+    ;;
+  list)
+    fetch; parts=$($conf get parts 2>/dev/null || echo all)
+    [ -d "$src/packages/template/parts" ] || die "the installed template ($installed) has no parts: run .agents/agentbase update first"
+    echo "presets (install.sh --preset NAME):"
+    for f in "$src"/packages/template/presets/*.conf; do printf '  %-10s %s\n' "$(basename "$f" .conf)" "$(sed -n 's/^about=//p' "$f")"; done
+    echo "parts ([x] installed):"
+    for d in "$src"/packages/template/parts/*/; do
+      p=$(basename "$d"); m=' '; { [ "$parts" = all ] || case " $parts " in *" $p "*) true ;; *) false ;; esac; } && m=x
+      printf '  [%s] %-16s %-9s %s\n' "$m" "$p" "$(head -1 "$d/group")" "$(head -1 "$d/about")"
+    done
+    ;;
+  add|remove)
+    [ ${#args[@]} -gt 0 ] || die "$cmd needs a part (see .agents/agentbase list)"
+    fetch
+    [ -d "$src/packages/template/parts" ] || die "the installed template ($installed) has no parts: run .agents/agentbase update first"
+    list=$(IFS=,; echo "${args[*]}")
+    run_install --update --dry-run "--$cmd" "$list" | show
+    confirm "$cmd $list?" || { echo "nothing changed (--yes to apply)"; exit 0; }
+    run_install --update "--$cmd" "$list" | show
+    ;;
+  update)
+    fetch "${ref:-HEAD}"
+    target=${ref:-$(latest_tag)}; target=${target:-HEAD}
+    co "$target"
+    if git -C "$src" cat-file -e "$installed^{commit}" 2>/dev/null; then
+      if [ "$(git -C "$src" rev-parse "$installed^{commit}")" = "$(git -C "$src" rev-parse HEAD)" ]; then echo "up to date ($target)"; exit 0; fi
+      if [ -z "$ref" ] && git -C "$src" merge-base --is-ancestor HEAD "$installed"; then
+        echo "installed template $installed is newer than the latest release $target: nothing to update (--ref main for unreleased)"; exit 0
+      fi
+    elif [ -z "$ref" ]; then die "installed template $installed is not in $repo: name the version with --ref"; fi
+    echo "update $installed -> $target (dry run):"
+    run_install --update --dry-run | show
+    if ! confirm "apply this update?"; then echo "nothing changed$([ "$yes" = 0 ] && echo " (--yes to apply)")"; exit 0; fi
+    run_install --update | show
+    ;;
+  ''|-h|--help|help) usage ;;
+  *) die "unknown command '$cmd' (status, doctor, list, add, remove, update)" ;;
+esac

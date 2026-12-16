@@ -21,6 +21,7 @@ What ships into a project. Inside a project, `.agents/README.md` is the agents' 
 | `.claude/skills/`, `.claude/agents/`, `.claude/rules/` | generated Claude Code links to the above; never hand-edited |
 | `.claude/link_params.json` | Claude-only link fields per role and skill (`model`, `tools`, `effort`, `maxTurns`, `disable-model-invocation`) |
 | `.claude/settings.json` | wires the two hooks; `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` so no sub-agent silently inherits the main session's model |
+| `.agents/agentbase` | the owner's command: `status`, `doctor`, `list`, `add`/`remove PART`, `update [--ref REF]`; fetches AgentBase (`AGENTBASE_REPO`, or a local clone in `AGENTBASE_SRC`) and runs `install.sh --update` with the matching flags |
 | `.agents/scripts/conf.sh` | reads the install options (`conf.sh get KEY`); `check_layout.sh`, `worktree.sh`, `merge_task.sh`, `review.sh` and `task_loop.sh` use it |
 | `exclude` | not copied: lines for the managed block in `.git/info/exclude` (every mode) |
 | `.agents/prototype.md` | the `prototype` flow's rules (act by default, Quick check, direct commits, experiments, Graduate); inert in `full` |

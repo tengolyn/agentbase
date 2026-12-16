@@ -22,6 +22,19 @@ How `install.sh` works in detail. Quick start: [README](../README.md).
 ## Setup wizard
 `install.sh` with no option flags, in a terminal (`curl | bash` too: it reads `/dev/tty`), runs `packages/cli/wizard.sh`: Simple (preset, options) or Advanced (preset, options, parts), then a summary with the equivalent command, Install or Dry run (then "install now?"), and next steps (set `core.hooksPath`, run `check_layout.sh`). In an installed project it first offers Update (same choices) or Change (the preset screen adds Current = the saved setup). Arrow keys, or numbered menus with `AGENTBASE_PLAIN=1` or `TERM=dumb`; `b` back, `q` quit without writing. It only builds flags and runs `install.sh --yes` with them, so the wizard and the flags always give the same install. No terminal (agents, CI, `< /dev/null`) or any option flag = no wizard; `--yes` skips it, `--wizard` forces it.
 
+## After install: `.agents/agentbase`
+Every install ships `.agents/agentbase`, so a project needs no global tool:
+
+| Command | Does |
+|---|---|
+| `status` | options, parts, installed template commit (and its release tag), latest release; offline it still shows the local state |
+| `doctor` | git hooks set, `<…>` placeholders left in `AGENTS.md` and `.agents/protected` (the Validate line may wait in the `prototype` flow), `git`/`python3`/`claude`/`gh` (gh in the `full` flow), then `check_layout.sh`; exit 1 on a ✗ |
+| `list` | presets and parts, installed ones marked |
+| `add` / `remove PART[,PART]` | `install.sh --update --add/--remove` at the **installed** template commit, so nothing else upgrades; a dry run first, then a yes |
+| `update [--ref REF]` | to the latest release (or REF): a dry run, then apply on a yes. Never to an older version than installed unless `--ref` names it |
+
+`--yes` applies without asking (agents, scripts); without a terminal and without `--yes` nothing is changed. `AGENTBASE_SRC=/path/to/clone` uses a local AgentBase clone (offline, testing).
+
 ## Presets and parts
 The core setup (orchestrator, builder, tasks, worktrees, merge gate, product checklist, hooks, layout check) always ships. Optional **parts** can be left out; a **preset** is a starting set of parts and option values.
 
