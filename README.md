@@ -10,19 +10,19 @@ Alpha (0.x): options and shipped files can still change between minor versions; 
 
 ## Requirements
 - Linux or macOS (bash 3.2+); Windows through WSL.
-- `git`, `curl`, `python3`, and [Claude Code](https://claude.com/claude-code).
+- `git` 2.29 or later (AgentBase uses SHA-256 object IDs), `curl`, `python3`, and [Claude Code](https://claude.com/claude-code).
 - Remote chat only: bash 4+ (on macOS: `brew install bash`), `tmux` and `bun` (`--chat on` installs what's missing).
 
 ## Install
 From the project root (a git repo), pinned to a release:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.2.0/install.sh | AGENTBASE_REF=v0.2.0 bash
+curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.3.0/install.sh | AGENTBASE_REF=v0.3.0 bash
 ```
 
-From the next release (unreleased, on `main` once merged): in a terminal, with no options, a setup wizard asks what you want: **Simple** (pick a preset) or **Advanced** (a preset, then each part), shows the matching command, and sets the git hooks at the end. Agents, CI and runs with options never see it; `--yes` skips it.
+In a terminal, with no options, a setup wizard asks what you want: **Simple** (pick a preset) or **Advanced** (a preset, then each part), shows the matching command, and sets the git hooks at the end. Agents, CI and runs with options never see it; `--yes` skips it.
 
-Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --target /path/to/project`. Latest unreleased: replace both `v0.2.0` with `main`.
+Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --target /path/to/project`. Latest unreleased: replace both `v0.3.0` with `main`.
 
 | Want | Add |
 |---|---|
@@ -43,7 +43,7 @@ Options go after `bash -s --`. For example, a new prototype project:
 
 ```bash
 mkdir myproto && cd myproto && git init
-curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.2.0/install.sh | AGENTBASE_REF=v0.2.0 bash -s -- --flow prototype
+curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.3.0/install.sh | AGENTBASE_REF=v0.3.0 bash -s -- --flow prototype
 git config core.hooksPath .agents/githooks
 ```
 

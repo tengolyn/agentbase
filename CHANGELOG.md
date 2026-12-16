@@ -2,9 +2,9 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-16
 
-Upgrade with `install.sh --update`: an install from before parts keeps every part (`parts=` is added to `.agents/install.conf`).
+Upgrade with `install.sh --update` (or `.agents/agentbase update` from 0.3.0 on): an install from before parts keeps every part (`parts=` is added to `.agents/install.conf`). Cloning AgentBase needs git 2.29 or later: the repo uses SHA-256 object IDs.
 
 ### Added
 - Optional parts (`--add` / `--remove`): `scout`, `reviewer`, `task-loop`, `local-ci`, `self-improve`, `rule-tests`, `rule-docstrings`, `usage-report`. A part left out ships none of its files, and the doc lines about it are dropped (`<!-- part:NAME -->` markers), so no doc points at a missing file. `--update` removes an untouched part's files when it is left out and merges its lines out; `--add` brings them back. Parts can `need` others, added automatically.
@@ -16,6 +16,9 @@ Upgrade with `install.sh --update`: an install from before parts keeps every par
 ### Changed
 - Roles and routing now live in `delegate_task`; `AGENTS.md` and the orchestrator role no longer name `reviewer` and `scout` directly. The Local CI line in `AGENTS.md` is its own bullet.
 - `gen_claude_links.py` ignores `.claude/link_params.json` entries for roles or skills that are not installed, where it used to stop with an error.
+
+### Fixed
+- `--update` removes untouched retired files again when AgentBase and the project use different git object formats (SHA-256 and SHA-1): the project file is hashed in AgentBase's format.
 
 ## [0.2.0] - 2026-12-11
 
@@ -40,5 +43,6 @@ First public release.
 - Remote chat (`packages/remote-chat/`): a Discord session per project for Claude Code.
 - Apache-2.0 license.
 
+[0.3.0]: https://github.com/tengolyn/agentbase/releases/tag/v0.3.0
 [0.2.0]: https://github.com/tengolyn/agentbase/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tengolyn/agentbase/releases/tag/v0.1.0

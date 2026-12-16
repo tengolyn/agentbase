@@ -27,7 +27,7 @@
 #   --chat alone = --chat on
 #   from a clone:  ./install.sh --mode private --target /path/to/project
 #   remote:        curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/main/install.sh | bash -s -- --mode private
-#   pin a release: AGENTBASE_REF=v0.2.0 (a tag or branch the remote install clones; default = the default branch)
+#   pin a release: AGENTBASE_REF=v0.3.0 (a tag or branch the remote install clones; default = the default branch)
 set -euo pipefail
 
 repo_url=${AGENTBASE_REPO:-https://github.com/tengolyn/agentbase.git}  # override for testing
