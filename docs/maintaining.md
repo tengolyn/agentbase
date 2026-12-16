@@ -59,7 +59,7 @@ Docs: [install](install.md) (installer, options, update, state), [template](temp
 ## Release
 
 1. `CHANGELOG.md`: `[Unreleased]` becomes `[X.Y.Z] - YYYY-MM-DD` with an "Upgrade with" line; add the link reference at the bottom.
-2. Pins: the two curl lines and "replace both `vX.Y.Z` with `main`" in `README.md`, and `pin a release:` in the `install.sh` header.
+2. Pins: the curl line in `README.md`; the two curl lines and "replace both `vX.Y.Z` with `main`" in `docs/install.md`; `pin a release:` in the `install.sh` header.
 3. PR from `release/X.Y.Z`: `docs: changelog and install pins for X.Y.Z`; merge (fast-forward).
 4. Tag on `main`: `git tag -a vX.Y.Z -m "AgentBase X.Y.Z: <highlights>"`, push it, then `gh release create vX.Y.Z --verify-tag --title "AgentBase X.Y.Z"` with the changelog section plus the pinned install command as notes.
 5. After: from GitHub (no `AGENTBASE_SRC`), a pinned curl install into a fresh repo passes `check_layout.sh`; `.agents/agentbase status` shows the new tag and `update` says up to date; an install of the previous release upgrades with `--update`.
