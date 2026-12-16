@@ -294,7 +294,7 @@ if [ "$update" = 1 ] && [ -f "$root/packages/template/retired" ]; then
     case "$rel" in ''|\#*) continue ;; esac
     tgt="$target/$rel"; [ -f "$tgt" ] || continue
     blobs=$(git -C "$root" log --format= --raw --no-abbrev -- "packages/template/base/$rel" | awk '{print $3; print $4}' | grep -v '^0*$' || true)
-    if grep -qx "$(git hash-object "$tgt")" <<<"$blobs"; then
+    if grep -qx "$(git -C "$root" hash-object "$tgt")" <<<"$blobs"; then
       [ "$dry" = 1 ] || { rm -f "$tgt"; rmdir "$(dirname "$tgt")" 2>/dev/null || true; }; rrows+=("removed   $rel (retired)")
     else rrows+=("retired   $rel (changed by the project: move its project lines to the replacement, then delete it)"); fi
   done < "$root/packages/template/retired"
