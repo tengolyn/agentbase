@@ -15,7 +15,7 @@ Switch back with `install.sh --update --flow full` (Graduate, below).
 - **Timebox:** each experiment or open question gets a budget (turns or minutes, the owner's or yours, logged). When it runs out, stop and report what was learned. No polishing.
 - **Stub, don't wait:** a missing key, service or data source gets a mock or fake data; the real one goes on the Gaps list.
 - **Tests only for logic you'll keep;** docstring, structure and layout-budget rules wait for Graduate.
-- The task loop (`task_loop.sh`) does not run in this flow: it is for queued tasks and PRs.
+- The task loop (`task_loop.sh`) does not run in this flow: it is for queued tasks and PRs. <!-- part:task-loop -->
 
 ## Always (never relaxed)
 - Protected paths (`.agents/protected`), `.env` and secrets: never edited, never committed.

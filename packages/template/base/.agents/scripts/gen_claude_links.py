@@ -3,7 +3,8 @@
 
 Writes .claude/agents/<role>.md (description = the role's **Role:** line), .claude/skills/<name>/SKILL.md (name and
 description from the skill's frontmatter), .claude/rules/<name>.md (copies of .agents/rules/) and a CLAUDE.md
-(`@AGENTS.md`) beside every nested AGENTS.md. Claude-only frontmatter comes from .claude/link_params.json.
+(`@AGENTS.md`) beside every nested AGENTS.md. Claude-only frontmatter comes from .claude/link_params.json
+(a key whose role or skill is not installed, such as an optional part left out, is ignored).
 `--check` writes nothing, names each stale, missing or extra file, exits 1.
 Usage: python3 .agents/scripts/gen_claude_links.py [--check]
 """
@@ -84,10 +85,6 @@ def sources(root: Path = ROOT) -> dict:
         out[f".claude/rules/{src.name}"] = src.read_text()
     for d in _walk(root, "AGENTS.md"):
         out[f"{d.relative_to(root).as_posix()}/CLAUDE.md"] = "@AGENTS.md\n"
-    for kind in names:
-        for key in params.get(kind, {}):
-            if key not in names[kind]:
-                raise SystemExit(f".claude/link_params.json: {kind} key '{key}' has no source in .agents/")
     return out
 
 

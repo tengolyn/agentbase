@@ -17,6 +17,7 @@ description: "Echo the owner's request back in your own words and get the owner'
 4. **Approach after intent:** one line on how you'd do it; pushback or a better route goes here with a one-line why. Why: the owner confirms the idea and the plan separately.
 5. **Wait for the OK.** Silence or an unrelated reply is not an OK.
 6. **On a correction:** re-echo only the changed lines; repeat until confirmed. A second miss on the same point → ask one direct question instead of guessing again.
-7. **Carry it forward:** the confirmed echo becomes the task's goal and done-when (`add_task`), or a `## Log` line `intent confirmed by owner YYYY-MM-DD` in an existing task. An owner critique also goes to `capture_feedback`.
+7. **Carry it forward:** the confirmed echo becomes the task's goal and done-when (`add_task`), or a `## Log` line `intent confirmed by owner YYYY-MM-DD` in an existing task.
+   - An owner critique also goes to `capture_feedback`. <!-- part:self-improve -->
 
 **Evidence:** the chat shows the echo before the first edit, task or sub-agent, then the owner's OK; the task's goal and done-when match the confirmed echo.

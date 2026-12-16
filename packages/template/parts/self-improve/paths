@@ -1,0 +1,9 @@
+.agents/skills/capture_feedback
+.agents/skills/improve_setup
+.agents/skills/create_skill
+.agents/skills/create_agent
+.claude/skills/capture_feedback
+.claude/skills/improve_setup
+.claude/skills/create_skill
+.claude/skills/create_agent
+.agents/state/feedback.md

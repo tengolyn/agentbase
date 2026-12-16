@@ -1,6 +1,6 @@
 # Contents of `packages/template/base/`
 
-What ships into a project. Inside a project, `.agents/README.md` is the agents' map.
+What ships into a project. Inside a project, `.agents/README.md` is the agents' map. Files owned by an optional part (`packages/template/parts/<part>/paths`: `scout`, `reviewer`, `task-loop`, `local-ci`, `self-improve`, `rule-tests`, `rule-docstrings`, `usage-report`) ship only when that part is chosen ([install](install.md#presets-and-parts)).
 | Path | What |
 |---|---|
 | `AGENTS.md` | single source of truth (tool-agnostic), lean (≤90 lines, fixed sections 0-8): who's who (owner = lead, main session = `orchestrator`), hard rules, Validate, costly steps, git, security, update triggers, links |

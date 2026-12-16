@@ -77,7 +77,7 @@ for f in .agents/state/tasks/done/T-*.md; do
   [ -e "$f" ] || continue
   open=$(grep -c '^[[:space:]]*- \[ \]' "$f" || true); [ "$open" = 0 ] || err "$f: done with $open open box(es): tick them (n/a: <why>) or move it back to active/"
 done
-[ -f .agents/state/feedback.md ] || err "missing .agents/state/feedback.md (owner feedback log, skill capture_feedback)"
+! .agents/scripts/conf.sh has self-improve || [ -f .agents/state/feedback.md ] || err "missing .agents/state/feedback.md (owner feedback log, skill capture_feedback)"
 
 # in a project (this dir is the repo root): options from .agents/install.conf via conf.sh. private: setup local only, git
 # tracks none of it. shared: setup committed, so it must not be ignored. Both: .env ignored.

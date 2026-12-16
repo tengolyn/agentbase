@@ -8,20 +8,25 @@ Install options in `install.conf` (read them with `scripts/conf.sh get KEY`; rul
 
 | folder | what |
 |---|---|
-| `agents/<role>/AGENT.md` | roles: `orchestrator` (main session, strongest model), `builder` and `reviewer` (`sonnet`), `scout` (read-only finder, `haiku`); model and effort per role in `.claude/link_params.json`, routing in `delegate_task` |
-| `skills/<name>/SKILL.md` | procedures (Agent Skills format: frontmatter `name`, `description`): `verify_intent` (echo the owner's request, get an OK before work), `work_task`, `add_task`, `delegate_task`, `verify_result`, `commit`, `pull_request`, `create_skill`, `create_agent`; self-evolving, owner-approved: `capture_feedback` (owner critiques + data points, reviewed with the owner), `improve_setup` (repeats become tooling after the owner's OK) |
-| `rules/<name>.md` | path rules (frontmatter `paths:` globs): `docstrings`, `tests`; loaded when matching files are touched |
+| `agents/<role>/AGENT.md` | roles: `orchestrator` (main session, strongest model), `builder` (`sonnet`); model and effort per role in `.claude/link_params.json`, routing in `delegate_task` |
+| `agents/reviewer/` | role `reviewer` (`sonnet`): reviews a branch against its task <!-- part:reviewer --> |
+| `agents/scout/` | role `scout` (read-only finder, `haiku`) <!-- part:scout --> |
+| `skills/<name>/SKILL.md` | procedures (Agent Skills format: frontmatter `name`, `description`): `verify_intent` (echo the owner's request, get an OK before work), `work_task`, `add_task`, `delegate_task`, `verify_result`, `commit`, `pull_request` |
+| `skills/` (self-improving) | self-evolving, owner-approved: `capture_feedback` (owner critiques + data points, reviewed with the owner), `improve_setup` (repeats become tooling after the owner's OK), `create_skill`, `create_agent` <!-- part:self-improve --> |
+| `rules/<name>.md` | path rules (frontmatter `paths:` globs), loaded when matching files are touched <!-- part:rule-tests|rule-docstrings --> |
+| `rules/docstrings.md` | rule `docstrings` <!-- part:rule-docstrings --> |
+| `rules/tests.md` | rule `tests` <!-- part:rule-tests --> |
 | `protected` | protected paths, one glob per line (`!` = allowed exception); read by `hooks/protect_paths.py` |
 | `hooks/` | Claude Code hooks wired in `.claude/settings.json`: `protect_paths.py` (PreToolUse: blocks edits to protected paths), `guard_review.py` (PreToolUse Bash: blocks agents approving PRs or changing `approvers`), `session_context.sh` (SessionStart compact: re-prints AGENTS.md section 0) |
 | `templates/` | `task.md` (checkbox lists: done-when, plan, gates; ticked as each is true) |
-| `prompts/task_loop.md`, `scripts/task_loop.sh` | the task loop: fresh headless Claude sessions working only on queued tasks, one wave each (independent ready tasks in parallel, else one), until no task is ready; logs in `state/task-loop/` |
+| `prompts/task_loop.md`, `scripts/task_loop.sh` | the task loop: fresh headless Claude sessions working only on queued tasks, one wave each (independent ready tasks in parallel, else one), until no task is ready; logs in `state/task-loop/` <!-- part:task-loop --> |
 | `third-party.md` | intake rule for outside code, packages and agent text (pin, isolate, read, scan, vendor) and its audit log; vendored agent text in `skills/vendor/<name>/` with a `SOURCE.md` |
 | `product-checklist.md`, `scripts/checklist_status.py` | definition of done as owner-owned outcomes with ids (`- [C3] …`); tasks name the item they serve (`checklist: C3`); the script derives each item's status and lists the gaps (items with no task); agents never edit the checklist |
-| `state/feedback.md` | owner feedback log (skill `capture_feedback`): critiques, data points, proposals, owner decisions; local |
+| `state/feedback.md` | owner feedback log (skill `capture_feedback`): critiques, data points, proposals, owner decisions; local <!-- part:self-improve --> |
 | `scripts/check_layout.sh` | checks the generated Claude files are current, every skill and role is listed, file size and shape budgets, hooks executable and wired, task folders exist, git ignores the setup per mode and `.env` always, code follows the structure strategy |
-| `scripts/usage_report.py` | tokens by role and model from this repo's Claude Code transcripts, and the orchestrator's share (`--since`, `--sessions N`); read-only |
+| `scripts/usage_report.py` | tokens by role and model from this repo's Claude Code transcripts, and the orchestrator's share (`--since`, `--sessions N`); read-only <!-- part:usage-report --> |
 | `scripts/worktree.sh` | task worktree with the setup linked in (`worktree.sh T-NNN`, `--remove T-NNN`; `exp-NAME` for a prototype experiment on branch `exp/NAME`) |
-| `scripts/ci.sh`, `ci_steps` | optional changed-only local CI: runs the steps in `ci_steps` (name, path prefixes, command) whose paths the change touches, one at a time, one summary table (`--all`, `--base REF`, `--plan`) |
+| `scripts/ci.sh`, `ci_steps` | optional changed-only local CI: runs the steps in `ci_steps` (name, path prefixes, command) whose paths the change touches, one at a time, one summary table (`--all`, `--base REF`, `--plan`) <!-- part:local-ci --> |
 | `scripts/setup_git.sh` | once per clone: the `ours` merge driver for generated files named in `.gitattributes` (`<path> merge=ours`); `check_layout.sh` fails when they are named but the driver is unset |
 | `scripts/merge_task.sh` | the orchestrator's merge gate (`merge_task.sh T-NNN "pr body"`): rebase, attribution (while off), setup-change and `hold` checks, Validate, PR, GitHub checks in `github` CI mode, owner review, squash-merge, cleanup; exit 3 = waiting for the owner's review; log in `state/ci/` (local) |
 | `scripts/review.sh`, `approvers` | the owner review gate (install option `review`): `check PR` (used by `merge_task.sh`), and for the owner only `approve PR` (signs the PR's diff in the owner's terminal) and `init` (adds the owner's public key to `approvers`, a protected path) |
@@ -68,6 +73,8 @@ claim task → branch (or `scripts/worktree.sh T-NNN`) → commit (one logical c
 - Branch from the default branch, never from an open PR; land shared contracts first. Why: a stacked branch rebases twice.
 - Revert with `git revert` through the same loop.
 
+<!-- part:task-loop -->
 ## Task loop
 
 `scripts/task_loop.sh [--max N] [--stall N] [--timebox MIN] [--model M] [--budget USD] [--min-mem MB] [--once] [--dry-run]` (from the repo root, started only by the owner): works only on tasks in the queue, never creates work. A fresh headless session per wave, run as the `orchestrator` with `prompts/task_loop.md`: ready tasks (planned, `depends:` done, no hold) run in parallel when independent (no `depends:` between them, disjoint scope; up to the builder cap), else one at a time; until no task is ready, N sessions in a row make no progress, or `state/TASK_OFF` exists; a task that needs an owner decision gets a hold and is skipped; before each session it waits until `--min-mem` MB (default 2048) are free. PRs labeled `hold` are left for the owner. Runs with `--dangerously-skip-permissions`: dev container or sandbox only.
+<!-- /part -->

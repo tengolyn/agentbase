@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Upgrade with `install.sh --update`: an install from before parts keeps every part (`parts=` is added to `.agents/install.conf`).
+
+### Added
+- Optional parts (`--add` / `--remove`): `scout`, `reviewer`, `task-loop`, `local-ci`, `self-improve`, `rule-tests`, `rule-docstrings`, `usage-report`. A part left out ships none of its files, and the doc lines about it are dropped (`<!-- part:NAME -->` markers), so no doc points at a missing file. `--update` removes an untouched part's files when it is left out and merges its lines out; `--add` brings them back. Parts can `need` others, added automatically.
+- Presets (`--preset prototype|solo|team`): a starting set of parts and option values; flags still win. `--list` shows presets and parts.
+- `conf.sh has PART`.
+- Setup wizard (`packages/cli/wizard.sh`): `install.sh` with no option flags in a terminal asks Simple (preset) or Advanced (preset, then parts), shows the equivalent command, offers a dry run, and sets the git hooks at the end. Never runs without a terminal or with option flags; `--yes` skips it, `--wizard` forces it.
+
+### Changed
+- Roles and routing now live in `delegate_task`; `AGENTS.md` and the orchestrator role no longer name `reviewer` and `scout` directly. The Local CI line in `AGENTS.md` is its own bullet.
+- `gen_claude_links.py` ignores `.claude/link_params.json` entries for roles or skills that are not installed, where it used to stop with an error.
+
 ## [0.2.0] - 2026-12-11
 
 Upgrade with `install.sh --update`: existing settings carry over, old mode names are saved under the new ones, and the update turns on the owner review gate (`--review human`); pass `--review none` to keep merging without review.

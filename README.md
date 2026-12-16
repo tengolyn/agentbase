@@ -20,10 +20,14 @@ From the project root (a git repo), pinned to a release:
 curl -fsSL https://raw.githubusercontent.com/tengolyn/agentbase/v0.2.0/install.sh | AGENTBASE_REF=v0.2.0 bash
 ```
 
+From the next release (unreleased, on `main` once merged): in a terminal, with no options, a setup wizard asks what you want: **Simple** (pick a preset) or **Advanced** (a preset, then each part), shows the matching command, and sets the git hooks at the end. Agents, CI and runs with options never see it; `--yes` skips it.
+
 Prefer to read it first? `git clone https://github.com/tengolyn/agentbase`, check out a tag, read `install.sh`, then run `./install.sh --target /path/to/project`. Latest unreleased: replace both `v0.2.0` with `main`.
 
 | Want | Add |
 |---|---|
+| a ready-made setup: fast prototype, one owner, or a team | `--preset prototype`, `--preset solo`, `--preset team` |
+| only the parts you want | `--remove scout,usage-report` / `--add task-loop` (parts: `--list`) |
 | setup committed with the project | `--mode shared` (`--mode common` up to v0.1.0) |
 | GitHub Actions as the merge gate | `--ci github` |
 | a code layout strategy | `--structure monorepo` |
