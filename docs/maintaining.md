@@ -14,6 +14,7 @@ Docs: [install](install.md) (installer, options, update, state), [template](temp
 | `packages/cli/wizard.sh` | no | the setup wizard `install.sh` runs (no option flags + a terminal): screens built from `presets/`, `parts/`, `options/`; prints `install.sh` flags, one per line; input `AB_TTY` (default `/dev/tty`) |
 | `packages/remote-chat/` | no (installed per machine by `setup.sh`) | `setup.sh` remote-chat setup, `claude-chat` launcher, `config.sh` defaults, `channels.tsv` channel table; installs to `~/.local/share/agentbase/machine/` and reads `~/.config/agentbase/machine.conf`: those keep the old name on purpose, so existing installs keep their config |
 | `install.sh` | no | generic: resolves each option (flag, then `.agents/install.conf` or the old state files, then the default), copies `packages/template/base` and the values' `files/`, writes `install.conf` and the exclude block, `--update` merges, runs the values' `post.sh`; no per-option code |
+| `AGENTS.md`, `CLAUDE.md` (root) | no | rules for agents developing this repo (`CLAUDE.md` = `@AGENTS.md`); not the shipped `packages/template/base/AGENTS.md` |
 | `README.md` | no | human quick start: what it is, install, links; nothing else |
 | `docs/` | no | full context for maintainers and agents (this file, install, template contents, remote chat) |
 | `.gitignore` | no | this repo's ignores |
@@ -45,3 +46,21 @@ Docs: [install](install.md) (installer, options, update, state), [template](temp
 - `.agents/agentbase` changes: from a committed clone (`AGENTBASE_SRC=<clone>`, with local `main` and feature branches) install into a fresh repo, then `status`; `doctor` (✗ for hooks, placeholders, missing tools; ✓ once fixed); `list`; `remove P` without a terminal changes nothing, `--yes` applies, `add P --yes` brings it back; `update` refuses an older latest release, applies a newer tag after a yes, says up to date after; `update --ref <older branch>` shows only the dry run.
 - Wizard changes: `bash -n packages/cli/wizard.sh`; drive it through a pty (`printf` keys with pauses `| TERM=xterm script -q /dev/null ./install.sh --target <repo>`) in arrow mode and with `AGENTBASE_PLAIN=1`: Simple, Advanced with a part toggled, Dry run then install, an installed project (Update; Change → Current → command `--update`), `q` writes nothing; `./install.sh --target <repo> < /dev/null` never prompts.
 - `packages/remote-chat/` changes: `bash -n packages/remote-chat/setup.sh packages/remote-chat/claude-chat`, `packages/remote-chat/setup.sh --check`, `install.sh --mode private --chat on --dry-run`.
+
+## Testing notes
+
+- **`--update` only from commits:** it finds untouched files by their past versions in git history, so uncommitted template changes make untouched files look changed. Test from a scratch clone with the change committed (`git clone <repo> <tmp>`, apply, commit there).
+- **Scratch work:** fresh `git init` repos in a temp folder; never `rm -rf` a path built from a variable. Old versions via `git worktree add --detach <tmp> vX.Y.Z` (remove it after).
+- **Worktree tests need an origin:** `worktree.sh` branches from origin's default branch; give the test repo a bare origin (`git init --bare`, push `main`, `git remote set-head origin main`). In `shared` mode push the setup commit too.
+- **Wizard:** drive it through a pty: `{ sleep 1.5; printf '<keys>'; sleep 5; } | TERM=xterm script -q /dev/null ./install.sh --target <repo>`; pause between keys, keep the pipe open until it ends, arrow keys as `$'\033[B'`. `AGENTBASE_PLAIN=1` for numbered menus.
+- **`.agents/agentbase`:** point it at a local clone with `AGENTBASE_SRC=<clone>`; the clone needs local branches for every `--ref` tested (`git branch main origin/main`).
+- **No terminal:** `./install.sh --target <repo> < /dev/null` must never prompt.
+
+## Release
+
+1. `CHANGELOG.md`: `[Unreleased]` becomes `[X.Y.Z] - YYYY-MM-DD` with an "Upgrade with" line; add the link reference at the bottom.
+2. Pins: the two curl lines and "replace both `vX.Y.Z` with `main`" in `README.md`, and `pin a release:` in the `install.sh` header.
+3. PR from `release/X.Y.Z`: `docs: changelog and install pins for X.Y.Z`; merge (fast-forward).
+4. Tag on `main`: `git tag -a vX.Y.Z -m "AgentBase X.Y.Z: <highlights>"`, push it, then `gh release create vX.Y.Z --verify-tag --title "AgentBase X.Y.Z"` with the changelog section plus the pinned install command as notes.
+5. After: from GitHub (no `AGENTBASE_SRC`), a pinned curl install into a fresh repo passes `check_layout.sh`; `.agents/agentbase status` shows the new tag and `update` says up to date; an install of the previous release upgrades with `--update`.
+

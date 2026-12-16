@@ -1,6 +1,6 @@
 # AgentBase docs
 
-Full context for maintainers and agents working on this repo. Start with [maintaining.md](maintaining.md).
+Full context for maintainers and agents working on this repo. Agents start with [AGENTS.md](../AGENTS.md), then [maintaining.md](maintaining.md).
 
 | Doc | What |
 |---|---|

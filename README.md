@@ -67,7 +67,7 @@ The installer prints these steps too; why each matters: [docs/install.md](docs/i
 - [docs/install.md](docs/install.md): options, update, state, switching modes
 - [docs/template.md](docs/template.md): what gets installed
 - [docs/remote-chat.md](docs/remote-chat.md): talk to Claude Code from Discord
-- [docs/maintaining.md](docs/maintaining.md): changing AgentBase itself (agents: start here)
+- [AGENTS.md](AGENTS.md) and [docs/maintaining.md](docs/maintaining.md): changing AgentBase itself (agents: start with AGENTS.md)
 
 ## License
 [Apache-2.0](LICENSE)
